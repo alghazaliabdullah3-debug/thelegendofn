@@ -1,0 +1,2417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050609">
+  <meta name="description" content="The Legend of N — a cinematic classroom trailer parody.">
+  <title>The Legend of N — Group 2: Trust Optional</title>
+
+  <!-- DEPENDENCIES -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- GLOBAL STYLES -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #050609;
+      --paper: #f8f2df;
+      --gold: #f6c85f;
+      --red: #e84037;
+      --blue: #42a5ff;
+      --green: #4ed487;
+      --glass: rgba(12, 15, 22, .72);
+      --line: rgba(255, 255, 255, .18);
+      --ease: cubic-bezier(.2, .75, .18, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input { font: inherit; }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 40%, #171b22 0, #050609 56%, #000 100%);
+    }
+
+    #screen {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      overflow: hidden;
+      isolation: isolate;
+      background: #020304;
+      box-shadow: 0 0 100px rgba(0, 0, 0, .8);
+    }
+
+    #trailer-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #030406;
+    }
+
+    #cinematic-grade,
+    #vignette,
+    #grain,
+    #flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #cinematic-grade {
+      z-index: 3;
+      background:
+        linear-gradient(180deg, rgba(15, 25, 45, .12), transparent 28%, transparent 70%, rgba(180, 75, 20, .05)),
+        radial-gradient(circle at 50% 42%, transparent 42%, rgba(0, 0, 0, .38) 100%);
+      mix-blend-mode: screen;
+    }
+
+    #vignette {
+      z-index: 4;
+      background: radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,.27) 72%, rgba(0,0,0,.78) 115%);
+    }
+
+    #grain {
+      z-index: 5;
+      opacity: .12;
+      mix-blend-mode: soft-light;
+      background:
+        repeating-radial-gradient(circle at 12% 20%, rgba(255,255,255,.5) 0 1px, transparent 1px 4px),
+        repeating-radial-gradient(circle at 78% 67%, rgba(0,0,0,.6) 0 1px, transparent 1px 5px);
+      background-size: 19px 17px, 23px 29px;
+      animation: grainDance .24s steps(2) infinite;
+    }
+
+    #flash {
+      z-index: 8;
+      background: #fff7d6;
+      opacity: 0;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes grainDance {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-1.5%, 1%); }
+      50% { transform: translate(1%, -1.5%); }
+      75% { transform: translate(.5%, 1.5%); }
+      100% { transform: translate(-1%, -.5%); }
+    }
+
+    .letterbox {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 4.6%;
+      z-index: 12;
+      pointer-events: none;
+      background: #000;
+    }
+
+    .letterbox.top { top: 0; }
+    .letterbox.bottom { bottom: 0; }
+
+    /* CINEMATIC TEXT */
+    #cue-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .cue {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 9% 8%;
+      text-align: center;
+      opacity: 0;
+      color: var(--paper);
+      text-transform: uppercase;
+      font-family: "Barlow Condensed", Impact, sans-serif;
+      font-size: clamp(2rem, 5.6vw, 6.5rem);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: .105em;
+      text-shadow:
+        0 3px 0 rgba(0,0,0,.45),
+        0 0 22px rgba(255,238,190,.22),
+        0 18px 55px rgba(0,0,0,.85);
+    }
+
+    .cue .small {
+      display: block;
+      margin-bottom: .75em;
+      font-family: Inter, sans-serif;
+      font-size: .22em;
+      font-weight: 600;
+      letter-spacing: .42em;
+      color: rgba(255,255,255,.7);
+    }
+
+    .cue .accent { color: var(--gold); }
+    .cue .red { color: #ff655d; }
+    .cue .blue { color: #72c4ff; }
+    .cue .green { color: #74e9a8; }
+    .cue.impact { font-size: clamp(2.6rem, 7.4vw, 8.8rem); }
+    .cue.whisper { font-size: clamp(1.6rem, 3.4vw, 4rem); font-weight: 600; }
+
+    .cue.top {
+      place-items: start center;
+      padding-top: 9%;
+      font-size: clamp(1.7rem, 3.6vw, 4.3rem);
+    }
+
+    .cue.bottom {
+      place-items: end center;
+      padding-bottom: 12%;
+      font-size: clamp(1.7rem, 3.8vw, 4.5rem);
+    }
+
+    .cue.left {
+      place-items: center start;
+      padding-left: 8%;
+      text-align: left;
+      max-width: 68%;
+      font-size: clamp(2rem, 4.8vw, 5.7rem);
+    }
+
+    /* Protected subtitle bands keep copy clear of the character stage. */
+    .cue.subtitle {
+      inset: 7.5% 7.5% auto;
+      min-height: 13.5%;
+      padding: 1.1% 3.5%;
+      place-items: center;
+      border: 1px solid rgba(255, 221, 132, .42);
+      border-radius: 18px;
+      background:
+        linear-gradient(90deg, rgba(4, 7, 12, .9), rgba(18, 18, 17, .94) 48%, rgba(4, 7, 12, .9));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.08),
+        0 12px 35px rgba(0,0,0,.42),
+        0 0 38px rgba(246, 184, 61, .08);
+      backdrop-filter: blur(12px);
+      font-size: clamp(1.35rem, 3vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: .075em;
+      text-shadow: 0 3px 12px #000, 0 0 18px rgba(255,238,190,.18);
+    }
+
+    .cue.subtitle.middle {
+      top: 27%;
+    }
+
+    .cue.subtitle.impact {
+      font-size: clamp(1.6rem, 3.55vw, 4.1rem);
+    }
+
+    .cue .dialogue-label {
+      display: block;
+      margin-bottom: .45em;
+      color: var(--gold);
+      font: 700 .3em/1 Inter, sans-serif;
+      letter-spacing: .32em;
+    }
+
+    /* GROUP REACTION SPEECH BUBBLES */
+    #speech-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      display: none;
+      pointer-events: none;
+    }
+
+    .speech-cluster {
+      position: absolute;
+      top: 29%;
+      width: 40%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.2vw 1vw;
+    }
+
+    .speech-cluster.group-one { left: 3.2%; }
+    .speech-cluster.group-three { right: 3.2%; }
+
+    .speech-bubble {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: clamp(2.3rem, 5.2vw, 4.7rem);
+      padding: .62em .55em;
+      border: 2px solid rgba(255,255,255,.92);
+      border-radius: 999px;
+      opacity: 0;
+      color: #101721;
+      background: rgba(249, 252, 255, .96);
+      box-shadow: 0 9px 20px rgba(0,0,0,.3), inset 0 -4px 0 rgba(0,0,0,.08);
+      font: 800 clamp(.55rem, 1.08vw, 1.03rem)/1.05 "Barlow Condensed", sans-serif;
+      letter-spacing: .045em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .group-three .speech-bubble {
+      color: #0b2217;
+      background: rgba(242, 255, 248, .97);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      width: 16px;
+      height: 16px;
+      border-right: 2px solid rgba(255,255,255,.92);
+      border-bottom: 2px solid rgba(255,255,255,.92);
+      background: inherit;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    #end-card {
+      position: absolute;
+      inset: 0;
+      z-index: 11;
+      display: none;
+      place-items: center;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      padding: 7%;
+    }
+
+    #end-card .kicker {
+      margin-bottom: .8rem;
+      color: rgba(255,255,255,.72);
+      font: 600 clamp(.7rem, 1.25vw, 1.3rem)/1 Inter, sans-serif;
+      letter-spacing: .55em;
+      text-transform: uppercase;
+    }
+
+    #end-card h1 {
+      margin: 0;
+      color: #fff7d6;
+      font: 800 clamp(3.2rem, 10vw, 11.4rem)/.76 "Cinzel", Georgia, serif;
+      letter-spacing: -.055em;
+      text-shadow:
+        0 0 10px rgba(255,228,137,.2),
+        0 0 42px rgba(246,175,45,.38),
+        0 18px 0 rgba(70,20,5,.42),
+        0 42px 95px #000;
+    }
+
+    #end-card h1 span {
+      display: block;
+      color: #ffbd39;
+      font-size: 1.44em;
+      line-height: .82;
+    }
+
+    #end-card .sub {
+      margin-top: 1.8rem;
+      color: rgba(255,255,255,.78);
+      font: 600 clamp(.7rem, 1.35vw, 1.35rem)/1 Inter, sans-serif;
+      letter-spacing: .48em;
+      text-transform: uppercase;
+    }
+
+    #post-sting {
+      position: absolute;
+      left: 50%;
+      bottom: 10.5%;
+      z-index: 13;
+      width: 90%;
+      transform: translateX(-50%);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      color: rgba(255,255,255,.63);
+      font-size: clamp(.55rem, .9vw, .88rem);
+      line-height: 1.45;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    #end-disclaimer {
+      position: absolute;
+      z-index: 13;
+      top: 7.5%;
+      left: 50%;
+      width: 86%;
+      transform: translateX(-50%);
+      opacity: 0;
+      pointer-events: none;
+      color: rgba(255,255,255,.68);
+      font: 600 clamp(.55rem, .9vw, .82rem)/1.4 Inter, sans-serif;
+      letter-spacing: .18em;
+      text-align: center;
+      text-transform: uppercase;
+      text-shadow: 0 3px 12px #000;
+    }
+
+    #post-sting strong {
+      display: block;
+      margin-bottom: .4em;
+      color: var(--gold);
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: clamp(1rem, 2.1vw, 2.1rem);
+      letter-spacing: .16em;
+    }
+
+    /* START EXPERIENCE */
+    #start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 7%;
+      background:
+        radial-gradient(circle at 50% 36%, rgba(172, 38, 27, .16), transparent 32%),
+        radial-gradient(circle at 50% 55%, #191710 0, #08090c 42%, #020203 100%);
+      transition: opacity .7s var(--ease), visibility .7s;
+    }
+
+    #start-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-panel {
+      position: relative;
+      width: min(720px, 86%);
+      text-align: center;
+      color: #fff;
+    }
+
+    .start-eyebrow {
+      margin-bottom: 1rem;
+      color: rgba(255,255,255,.62);
+      font: 600 clamp(.68rem, 1.1vw, .9rem)/1 Inter, sans-serif;
+      letter-spacing: .5em;
+      text-transform: uppercase;
+    }
+
+    .start-panel h2 {
+      margin: 0 0 .5rem;
+      font: 800 clamp(2.8rem, 7vw, 6.8rem)/.88 "Cinzel", Georgia, serif;
+      letter-spacing: -.06em;
+      color: #fff3cb;
+      text-shadow: 0 0 35px rgba(255,195,70,.26);
+    }
+
+    .start-panel h2 span { color: #ffb42e; }
+
+    .start-deck {
+      max-width: 520px;
+      margin: 1.1rem auto 1.8rem;
+      color: rgba(255,255,255,.68);
+      font-size: clamp(.82rem, 1.2vw, 1rem);
+      line-height: 1.6;
+    }
+
+    #start-button {
+      min-width: min(330px, 86vw);
+      padding: 1.05rem 1.5rem;
+      border: 1px solid rgba(255,226,144,.66);
+      border-radius: 999px;
+      color: #171006;
+      background: linear-gradient(135deg, #fff0b8, #f2b638 45%, #e98920);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.8),
+        0 0 0 8px rgba(246,190,72,.08),
+        0 12px 38px rgba(0,0,0,.58),
+        0 0 45px rgba(246,190,72,.18);
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: transform .25s var(--ease), box-shadow .25s;
+    }
+
+    #start-button:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.9),
+        0 0 0 10px rgba(246,190,72,.1),
+        0 16px 45px rgba(0,0,0,.6),
+        0 0 65px rgba(246,190,72,.28);
+    }
+
+    .start-meta {
+      margin-top: 1.3rem;
+      color: rgba(255,255,255,.44);
+      font-size: clamp(.6rem, .85vw, .74rem);
+      line-height: 1.5;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .rating-chip {
+      display: inline-grid;
+      place-items: center;
+      width: 2.2rem;
+      height: 1.55rem;
+      margin-right: .55rem;
+      border: 1px solid rgba(255,255,255,.35);
+      color: rgba(255,255,255,.72);
+      font-size: .68rem;
+      font-weight: 800;
+    }
+
+    /* PLAYBACK CONTROLS */
+    #hud {
+      position: absolute;
+      z-index: 20;
+      left: 0;
+      right: 0;
+      bottom: 4.8%;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: clamp(.55rem, 1.4vw, 1rem) clamp(.7rem, 1.8vw, 1.25rem);
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity .3s, transform .3s;
+      pointer-events: auto;
+    }
+
+    #hud:hover,
+    #hud:focus-within {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .control {
+      display: grid;
+      place-items: center;
+      width: clamp(2rem, 3vw, 2.7rem);
+      height: clamp(2rem, 3vw, 2.7rem);
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(8, 10, 14, .72);
+      box-shadow: 0 4px 18px rgba(0,0,0,.35);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: border-color .2s, background .2s, transform .2s;
+    }
+
+    .control:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,216,111,.75);
+      background: rgba(38, 31, 18, .86);
+    }
+
+    .control svg {
+      width: 45%;
+      height: 45%;
+      fill: currentColor;
+    }
+
+    #progress-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      height: 2.4rem;
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      min-width: 0;
+      padding: 0 .25rem;
+    }
+
+    #progress {
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border: 0;
+      border-radius: 99px;
+      overflow: hidden;
+      background: rgba(255,255,255,.18);
+    }
+
+    #progress::-webkit-progress-bar { background: rgba(255,255,255,.18); }
+    #progress::-webkit-progress-value { background: linear-gradient(90deg, #d64335, #ffca59); }
+    #progress::-moz-progress-bar { background: linear-gradient(90deg, #d64335, #ffca59); }
+
+    #timecode {
+      flex: 0 0 auto;
+      min-width: 5rem;
+      color: rgba(255,255,255,.72);
+      font-size: clamp(.58rem, .82vw, .72rem);
+      letter-spacing: .08em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #replay-end {
+      position: absolute;
+      z-index: 21;
+      left: 50%;
+      bottom: 19%;
+      display: none;
+      opacity: 0;
+      transform: translateX(-50%);
+      transition: opacity .25s, border-color .2s, background .2s;
+      min-width: 150px;
+      padding: .75rem 1.25rem;
+      border: 1px solid rgba(255,220,125,.45);
+      border-radius: 999px;
+      color: #fff3d1;
+      background: rgba(12,10,7,.75);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      font-size: clamp(.65rem, .9vw, .78rem);
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    #screen.ended #replay-end { display: block; }
+
+    #screen.ended #replay-end:hover,
+    #screen.ended #replay-end:focus-visible {
+      opacity: 1;
+    }
+
+    #live-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    #error-message {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      place-items: center;
+      padding: 10%;
+      color: white;
+      background: #090a0e;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .letterbox { height: 3%; }
+      #hud { bottom: 3.2%; }
+      #timecode { display: none; }
+      #post-sting { bottom: 9.5%; }
+      #replay-end { bottom: 18%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #grain { animation: none; opacity: .07; }
+      #start-button, .control { transition-duration: .01ms; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" aria-label="The Legend of N animated trailer">
+    <section id="screen" aria-label="Trailer player">
+      <canvas id="trailer-canvas" width="1920" height="1080" aria-label="Animated movie-trailer scene"></canvas>
+
+      <div id="cinematic-grade"></div>
+      <div id="vignette"></div>
+      <div id="grain"></div>
+      <div id="flash"></div>
+      <div class="letterbox top"></div>
+      <div class="letterbox bottom"></div>
+
+      <!-- SCENE TEXT CARDS -->
+      <div id="cue-layer" aria-hidden="true">
+        <div class="cue" id="cue-three">Three groups.</div>
+        <div class="cue" id="cue-game">One game.</div>
+        <div class="cue" id="cue-choice">One choice.</div>
+        <div class="cue impact" id="cue-letter">One letter changed <span class="accent">everything.</span></div>
+
+        <div class="cue subtitle top" id="cue-entered">Three teams entered.</div>
+        <div class="cue subtitle top" id="cue-interpretation">Group 2 interpreted the assignment as: <span class="accent">go for the most points.</span></div>
+
+        <div class="cue subtitle top" id="cue-peace">There was a path to peace.</div>
+        <div class="cue subtitle top" id="cue-everyone">A future where everyone wins.</div>
+
+        <div class="cue subtitle top" id="cue-reps">The representatives met.</div>
+        <div class="cue subtitle top" id="cue-trust-formed">Trust was formed.</div>
+        <div class="cue subtitle top" id="cue-agreement">An agreement was made.</div>
+        <div class="cue subtitle top" id="cue-ideas">Group 2 had… <span class="accent">other ideas.</span></div>
+
+        <div class="cue subtitle top" id="cue-said"><span class="dialogue-label">Group 2, back at the table</span>“We got them where we want them. Now we go for the win…”</div>
+        <div class="cue subtitle top impact" id="cue-never">But peace was never the plan.</div>
+        <div class="cue impact" id="cue-n">Letter N.</div>
+
+        <div class="cue subtitle middle impact" id="cue-untrusted">Group 2 cannot be trusted.</div>
+
+        <div class="cue subtitle top" id="cue-reputation">A reputation was born.</div>
+        <div class="cue subtitle top" id="cue-optional">Trust: <span class="accent">optional.</span></div>
+        <div class="cue subtitle top impact" id="cue-thanks">Thanks for the win, <span class="accent">other groups.</span></div>
+        <div class="cue impact" id="cue-summer"><span class="small">This summer…</span>Trust no one.</div>
+      </div>
+
+      <div id="speech-layer" aria-hidden="true">
+        <div class="speech-cluster group-one">
+          <div class="speech-bubble">They lied!</div>
+          <div class="speech-bubble">They picked N?!</div>
+          <div class="speech-bubble">The agreement!</div>
+          <div class="speech-bubble">I knew it.</div>
+          <div class="speech-bubble">Unbelievable.</div>
+          <div class="speech-bubble">Called it.</div>
+        </div>
+        <div class="speech-cluster group-three">
+          <div class="speech-bubble">They lied!</div>
+          <div class="speech-bubble">N. Again.</div>
+          <div class="speech-bubble">We had a deal!</div>
+          <div class="speech-bubble">Seriously?</div>
+          <div class="speech-bubble">So much for trust.</div>
+          <div class="speech-bubble">Group 2!</div>
+        </div>
+      </div>
+
+      <!-- SCENE 8 / END CARD -->
+      <div id="end-card" aria-hidden="true">
+        <div>
+          <div class="kicker">Group 2 presents</div>
+          <h1>The Legend <span>of N</span></h1>
+          <div class="sub">Group 2: Trust Optional</div>
+        </div>
+      </div>
+
+      <div id="post-sting" aria-hidden="true">
+        <strong>Thanks for the win, other groups.</strong>
+      </div>
+      <div id="end-disclaimer" aria-hidden="true">No learning groups were permanently damaged in the making of this trailer.</div>
+
+      <!-- PLAYBACK CONTROLS -->
+      <div id="hud" aria-label="Trailer controls">
+        <button class="control" id="play-pause" type="button" aria-label="Play trailer" title="Play/Pause (Space)">
+          <svg id="pause-icon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+          <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="control" id="replay" type="button" aria-label="Replay trailer" title="Replay (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7l2.1.8A4.8 4.8 0 1 0 12 7.2V10L7.5 6 12 2z"/></svg>
+        </button>
+        <button class="control" id="mute" type="button" aria-label="Mute sound" title="Mute/Unmute (M)">
+          <svg id="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zm11.2-1.8a6 6 0 0 1 0 9.6l1.3 1.6a8 8 0 0 0 0-12.8z"/></svg>
+          <svg id="muted-icon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M4 9v6h4l5 4V5L8 9zm12.6.2L15 10.8 17.2 13 15 15.2l1.6 1.6 2.2-2.2 2.2 2.2 1.6-1.6-2.2-2.2 2.2-2.2L21 9.2l-2.2 2.2z"/></svg>
+        </button>
+        <div id="progress-wrap">
+          <progress id="progress" max="76" value="0" aria-label="Trailer progress"></progress>
+          <span id="timecode" aria-hidden="true">0:00 / 1:16</span>
+        </div>
+        <button class="control" id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg>
+        </button>
+      </div>
+
+      <button id="replay-end" type="button">Replay the betrayal</button>
+
+      <!-- CLICK-TO-START OVERLAY FOR WEB AUDIO -->
+      <div id="start-overlay">
+        <div class="start-panel">
+          <div class="start-eyebrow">A leadership course inside joke</div>
+          <h2>The Legend <span>of N</span></h2>
+          <p class="start-deck">Three groups. One cooperation exercise. Six extremely trustworthy members of Group 2.</p>
+          <button id="start-button" type="button" aria-label="Start trailer with sound">▶ &nbsp; Click to start trailer</button>
+          <div class="start-meta"><span class="rating-chip">N</span> 1 minute 16 seconds · Original procedural sound · Best with sound on</div>
+        </div>
+      </div>
+
+      <div id="live-status" aria-live="polite"></div>
+      <div id="error-message" role="alert"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+
+  <script>
+  (() => {
+    "use strict";
+
+    if (!window.PIXI || !window.gsap) {
+      const error = document.getElementById("error-message");
+      error.style.display = "grid";
+      error.innerHTML = "<div><strong>The trailer libraries could not load.</strong><br>Please check your internet connection and refresh the page.</div>";
+      return;
+    }
+
+    const { Application, Container, Graphics, Text, TextStyle, BLEND_MODES } = PIXI;
+    const DESIGN_W = 1920;
+    const DESIGN_H = 1080;
+    const DURATION = 76;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionScale = prefersReducedMotion ? 0.25 : 1;
+
+    const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOut = t => {
+      t = clamp(t);
+      return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+    const pulse = (t, center, width) => Math.max(0, 1 - Math.abs(t - center) / width);
+    const sceneFade = (t, start, end, feather = .65) =>
+      clamp((t - start) / feather) * clamp((end - t) / feather);
+
+    // SCENE SETUP
+    const app = new Application({
+      view: document.getElementById("trailer-canvas"),
+      width: DESIGN_W,
+      height: DESIGN_H,
+      antialias: true,
+      autoDensity: false,
+      backgroundColor: 0x020304,
+      resolution: 1
+    });
+    app.ticker.stop();
+
+    const stage = app.stage;
+    stage.sortableChildren = true;
+    const bgLayer = new Graphics();
+    const farLayer = new Graphics();
+    const propLayer = new Graphics();
+    const characterLayer = new Container();
+    const symbolLayer = new Container();
+    const fxLayer = new Graphics();
+    const transitionLayer = new Graphics();
+    bgLayer.zIndex = 0;
+    farLayer.zIndex = 1;
+    propLayer.zIndex = 2;
+    characterLayer.zIndex = 3;
+    symbolLayer.zIndex = 4;
+    fxLayer.zIndex = 5;
+    transitionLayer.zIndex = 10;
+    stage.addChild(bgLayer, farLayer, propLayer, characterLayer, symbolLayer, fxLayer, transitionLayer);
+
+    const cinematicStyle = new TextStyle({
+      fontFamily: "Barlow Condensed, Impact, sans-serif",
+      fontSize: 182,
+      fontWeight: "900",
+      fill: 0xffe7a5,
+      align: "center",
+      letterSpacing: 12,
+      dropShadow: true,
+      dropShadowColor: 0x000000,
+      dropShadowBlur: 28,
+      dropShadowDistance: 18,
+      lineJoin: "round"
+    });
+
+    const symbolGlow = new Text("", cinematicStyle);
+    const symbolText = new Text("", cinematicStyle);
+    symbolGlow.anchor.set(.5);
+    symbolText.anchor.set(.5);
+    symbolGlow.blendMode = BLEND_MODES.ADD;
+    symbolGlow.alpha = .22;
+    symbolLayer.addChild(symbolGlow, symbolText);
+
+    const boardStyle = new TextStyle({
+      fontFamily: "Barlow Condensed, Impact, sans-serif",
+      fontSize: 52,
+      fontWeight: "800",
+      fill: 0xffffff,
+      letterSpacing: 4,
+      align: "center",
+      dropShadow: true,
+      dropShadowColor: 0x000000,
+      dropShadowBlur: 8,
+      dropShadowDistance: 5
+    });
+
+    const smallStyle = new TextStyle({
+      fontFamily: "Inter, sans-serif",
+      fontSize: 24,
+      fontWeight: "600",
+      fill: 0xdce4ef,
+      letterSpacing: 4,
+      align: "center"
+    });
+
+    const boardText = new Text("", boardStyle);
+    const microText = new Text("", smallStyle);
+    boardText.anchor.set(.5);
+    microText.anchor.set(.5);
+    symbolLayer.addChild(boardText, microText);
+
+    const groupLabelStyle = new TextStyle({
+      fontFamily: "Barlow Condensed, Impact, sans-serif",
+      fontSize: 36,
+      fontWeight: "800",
+      fill: 0xffffff,
+      letterSpacing: 5,
+      align: "center",
+      dropShadow: true,
+      dropShadowColor: 0x000000,
+      dropShadowBlur: 6,
+      dropShadowDistance: 3
+    });
+    const groupLabelColors = [0xb9e7ff, 0xffc54d, 0xc0f8cf];
+    const groupLabelTexts = Array.from({ length: 3 }, (_, index) => {
+      const label = new Text(`GROUP ${index + 1}`, groupLabelStyle.clone());
+      label.style.fill = groupLabelColors[index];
+      label.anchor.set(.5);
+      label.visible = false;
+      symbolLayer.addChild(label);
+      return label;
+    });
+
+    const scoreLabelStyle = new TextStyle({
+      fontFamily: "Barlow Condensed, Impact, sans-serif",
+      fontSize: 27,
+      fontWeight: "800",
+      fill: 0xffffff,
+      letterSpacing: 2,
+      lineHeight: 37,
+      align: "center",
+      dropShadow: true,
+      dropShadowColor: 0x000000,
+      dropShadowBlur: 5,
+      dropShadowDistance: 3
+    });
+    const scoreLabelTexts = Array.from({ length: 3 }, () => {
+      const label = new Text("", scoreLabelStyle.clone());
+      label.anchor.set(.5);
+      label.visible = false;
+      symbolLayer.addChild(label);
+      return label;
+    });
+
+    // PARTICLE FIELD
+    const motes = Array.from({ length: 108 }, (_, i) => ({
+      x: (i * 173 + 91) % DESIGN_W,
+      y: (i * 97 + 57) % DESIGN_H,
+      r: 1 + (i % 4) * .55,
+      speed: 3 + (i % 7) * 1.7,
+      phase: i * .73
+    }));
+
+    function drawMotes(t, color = 0xffdfa0, alpha = .16, drift = 1) {
+      fxLayer.beginFill(color, 1);
+      motes.forEach((p, i) => {
+        const y = (p.y - t * p.speed * drift + DESIGN_H * 3) % DESIGN_H;
+        const x = p.x + Math.sin(t * .28 + p.phase) * 20 * motionScale;
+        const twinkle = .25 + .75 * Math.abs(Math.sin(t * .55 + p.phase));
+        fxLayer.drawCircle(x, y, p.r * twinkle);
+      });
+      fxLayer.endFill();
+      fxLayer.alpha = alpha;
+    }
+
+    function beam(g, points, color, alpha) {
+      g.beginFill(color, alpha);
+      g.drawPolygon(points);
+      g.endFill();
+    }
+
+    function ring(g, x, y, radius, color, alpha, width = 3) {
+      g.lineStyle(width, color, alpha);
+      g.drawCircle(x, y, radius);
+      g.lineStyle(0);
+    }
+
+    function roundRect(g, x, y, w, h, r, color, alpha = 1, lineColor = 0, lineAlpha = 0, lineWidth = 0) {
+      if (lineWidth) g.lineStyle(lineWidth, lineColor, lineAlpha);
+      g.beginFill(color, alpha);
+      g.drawRoundedRect(x, y, w, h, r);
+      g.endFill();
+      g.lineStyle(0);
+    }
+
+    // CHARACTER SYSTEM
+    const SKIN = 0xd7ad8b;
+    const GROUPS = [
+      { name: "GROUP 1", main: 0x2288dd, dark: 0x0c3b70, light: 0x68c5ff, accent: 0xb9e7ff },
+      { name: "GROUP 2", main: 0xc43a2f, dark: 0x45120f, light: 0xff785c, accent: 0xffc54d },
+      { name: "GROUP 3", main: 0x2ba866, dark: 0x0e4e34, light: 0x62df93, accent: 0xc0f8cf }
+    ];
+    const HAIR = [0x30251f, 0x17191d, 0x62432c, 0x302e38, 0x7b5838, 0x201b18];
+
+    function buildCharacter(groupIndex, memberIndex) {
+      const palette = GROUPS[groupIndex];
+      const root = new Container();
+      const shadow = new Graphics();
+      const legs = new Graphics();
+      const arms = new Graphics();
+      const torso = new Graphics();
+      const neck = new Graphics();
+      const head = new Container();
+      const face = new Graphics();
+      const hair = new Graphics();
+      const accessory = new Graphics();
+      const eyes = new Container();
+      const eyeL = new Graphics();
+      const eyeR = new Graphics();
+      const pupils = new Graphics();
+      const brows = new Graphics();
+      const mouth = new Graphics();
+
+      const bodyVariant = memberIndex % 3;
+      const width = [78, 90, 72][bodyVariant];
+      const height = [118, 108, 128][bodyVariant];
+      const headRadius = [48, 52, 45][(memberIndex + groupIndex) % 3];
+      const shade = memberIndex % 2 === 0 ? palette.main : palette.dark;
+      const trim = memberIndex % 3 === 0 ? palette.accent : palette.light;
+
+      shadow.beginFill(0x000000, .34).drawEllipse(-55, -14, 110, 28).endFill();
+
+      legs.beginFill(0x10151d, 1)
+        .drawRoundedRect(-width * .33, -58, width * .24, 64, 12)
+        .drawRoundedRect(width * .09, -58, width * .24, 64, 12)
+        .endFill();
+      legs.beginFill(0x07090d, 1)
+        .drawRoundedRect(-width * .4, -8, width * .38, 17, 8)
+        .drawRoundedRect(width * .02, -8, width * .38, 17, 8)
+        .endFill();
+
+      torso.beginFill(shade, 1).drawRoundedRect(-width / 2, -height - 45, width, height, 24).endFill();
+      torso.beginFill(trim, .92).drawRoundedRect(-width / 2 + 8, -height - 38, width - 16, 13, 6).endFill();
+      torso.beginFill(0xffffff, .08).drawRoundedRect(-width / 2 + 9, -height - 20, 12, height - 35, 6).endFill();
+
+      if (memberIndex === 1 || memberIndex === 4) {
+        torso.lineStyle(4, trim, .85).moveTo(-width * .22, -height + 10).lineTo(width * .2, -58).lineStyle(0);
+      }
+      if (memberIndex === 2) {
+        torso.beginFill(trim, .95).drawCircle(width * .24, -height + 9, 8).endFill();
+      }
+
+      neck.beginFill(SKIN, 1).drawRoundedRect(-15, -height - 61, 30, 32, 9).endFill();
+
+      face.beginFill(SKIN, 1).drawCircle(0, 0, headRadius).endFill();
+      face.beginFill(0xc88f6f, .35).drawEllipse(-headRadius * .72, 7, 11, 16).drawEllipse(headRadius * .72, 7, 11, 16).endFill();
+      face.beginFill(0xf3b6a8, .25).drawCircle(-headRadius * .47, 17, 9).drawCircle(headRadius * .47, 17, 9).endFill();
+
+      const hairColor = HAIR[(memberIndex + groupIndex * 2) % HAIR.length];
+      hair.beginFill(hairColor, 1);
+      switch ((memberIndex + groupIndex) % 6) {
+        case 0:
+          hair.drawEllipse(0, -headRadius * .63, headRadius * 1.02, headRadius * .68);
+          hair.drawRoundedRect(-headRadius, -headRadius * .67, headRadius * .24, headRadius * 1.18, 12);
+          break;
+        case 1:
+          hair.drawEllipse(0, -headRadius * .72, headRadius * 1.05, headRadius * .48);
+          hair.drawCircle(-headRadius * .77, -headRadius * .36, headRadius * .35);
+          hair.drawCircle(headRadius * .7, -headRadius * .45, headRadius * .35);
+          break;
+        case 2:
+          hair.drawRoundedRect(-headRadius, -headRadius, headRadius * 2, headRadius * .55, 18);
+          hair.drawCircle(-headRadius * .72, -headRadius * .65, headRadius * .34);
+          hair.drawCircle(-headRadius * .2, -headRadius * .82, headRadius * .37);
+          hair.drawCircle(headRadius * .38, -headRadius * .82, headRadius * .36);
+          hair.drawCircle(headRadius * .78, -headRadius * .55, headRadius * .3);
+          break;
+        case 3:
+          hair.drawEllipse(-5, -headRadius * .74, headRadius * 1.05, headRadius * .5);
+          hair.drawRoundedRect(headRadius * .52, -headRadius * .7, headRadius * .42, headRadius * 1.45, 16);
+          break;
+        case 4:
+          hair.drawEllipse(0, -headRadius * .65, headRadius * 1.04, headRadius * .62);
+          hair.drawPolygon([-headRadius, -headRadius * .6, -headRadius * 1.25, -headRadius * .3, -headRadius * .95, -headRadius * .12]);
+          break;
+        default:
+          hair.drawRoundedRect(-headRadius, -headRadius, headRadius * 2, headRadius * .42, 16);
+          hair.drawPolygon([-headRadius, -headRadius * .8, -headRadius * .55, -headRadius * 1.18, -headRadius * .18, -headRadius * .82, headRadius * .2, -headRadius * 1.2, headRadius * .55, -headRadius * .82, headRadius, -headRadius * 1.08, headRadius, -headRadius * .2, -headRadius, -headRadius * .2]);
+      }
+      hair.endFill();
+
+      eyeL.beginFill(0xffffff, 1).drawEllipse(0, 0, 13, 9).endFill();
+      eyeR.beginFill(0xffffff, 1).drawEllipse(0, 0, 13, 9).endFill();
+      eyeL.position.set(-19, 1);
+      eyeR.position.set(19, 1);
+      pupils.beginFill(0x24211f, 1).drawCircle(-19, 1, 5).drawCircle(19, 1, 5).endFill();
+      eyes.addChild(eyeL, eyeR, pupils);
+
+      if (memberIndex === 0 || memberIndex === 5) {
+        accessory.lineStyle(3.4, groupIndex === 1 ? palette.accent : 0x313741, .9)
+          .drawRoundedRect(-34, -9, 28, 20, 7)
+          .drawRoundedRect(6, -9, 28, 20, 7)
+          .moveTo(-6, 1).lineTo(6, 1)
+          .lineStyle(0);
+      }
+      if (memberIndex === 3) {
+        accessory.beginFill(trim, .9).drawCircle(headRadius * .9, 10, 7).endFill();
+      }
+
+      head.addChild(face, hair, eyes, brows, mouth, accessory);
+      head.position.set(0, -height - 93);
+      root.addChild(shadow, legs, arms, torso, neck, head);
+      root.alpha = 0;
+      characterLayer.addChild(root);
+
+      return {
+        id: groupIndex * 6 + memberIndex,
+        groupIndex, memberIndex, palette, root, shadow, arms, torso, neck, head,
+        eyeL, eyeR, pupils, brows, mouth, width, height, headRadius,
+        phase: groupIndex * 1.9 + memberIndex * .83
+      };
+    }
+
+    const characters = [];
+    for (let g = 0; g < 3; g++) {
+      for (let m = 0; m < 6; m++) characters.push(buildCharacter(g, m));
+    }
+
+    function positionCharacter(ch, x, y, scale, alpha, pose, t, options = {}) {
+      const bobAmount = options.bob === false ? 0 : (pose === "shock" ? 3 : 6) * motionScale;
+      const bob = Math.sin(t * 2.2 + ch.phase) * bobAmount;
+      const breathe = 1 + Math.sin(t * 1.7 + ch.phase) * .012 * motionScale;
+      const entrance = options.entrance == null ? 1 : easeOut(options.entrance);
+      ch.root.position.set(x, y + bob + (1 - entrance) * 90);
+      ch.root.scale.set(scale * breathe);
+      ch.root.alpha = alpha * entrance;
+      ch.root.rotation = (options.lean || 0) + Math.sin(t * 1.1 + ch.phase) * .006 * motionScale;
+
+      const blinkCycle = (t + ch.phase * .41) % (3.15 + (ch.memberIndex % 3) * .38);
+      const blink = blinkCycle < .105 ? .08 : 1;
+      const eyeSquint = pose === "smug" || pose === "sideeye" ? .62 : (pose === "shock" ? 1.18 : 1);
+      ch.eyeL.scale.y = blink * eyeSquint;
+      ch.eyeR.scale.y = blink * eyeSquint;
+
+      let lookX = Math.sin(t * .5 + ch.phase) * 1.2 * motionScale;
+      if (pose === "sideeye") lookX = ch.groupIndex === 0 ? 5 : -5;
+      if (pose === "suspicious") lookX = 5;
+      if (options.lookX != null) lookX = options.lookX;
+      ch.pupils.position.x = lookX;
+      ch.head.rotation = (options.headTilt || 0) + Math.sin(t * .82 + ch.phase) * .025 * motionScale;
+
+      ch.brows.clear();
+      ch.brows.lineStyle(5, 0x3a2720, .9);
+      if (pose === "shock") {
+        ch.brows.moveTo(-31, -17).lineTo(-10, -22).moveTo(10, -22).lineTo(31, -17);
+      } else if (pose === "suspicious" || pose === "smug") {
+        ch.brows.moveTo(-31, -13).lineTo(-9, -8).moveTo(10, -8).lineTo(31, -16);
+      } else if (pose === "angry") {
+        ch.brows.moveTo(-31, -20).lineTo(-10, -10).moveTo(10, -10).lineTo(31, -20);
+      } else {
+        ch.brows.moveTo(-31, -13).lineTo(-10, -14).moveTo(10, -14).lineTo(31, -13);
+      }
+      ch.brows.lineStyle(0);
+
+      ch.mouth.clear();
+      if (pose === "shock") {
+        ch.mouth.beginFill(0x6b282a, 1).drawEllipse(0, 28, 12, 17).endFill();
+        ch.mouth.beginFill(0xf28d8d, .7).drawEllipse(0, 37, 7, 4).endFill();
+      } else if (pose === "smug" || pose === "celebrate") {
+        ch.mouth.lineStyle(5, 0x6b3028, 1).moveTo(-13, 24).quadraticCurveTo(3, 36, 17, 20).lineStyle(0);
+      } else if (pose === "sideeye" || pose === "angry") {
+        ch.mouth.lineStyle(5, 0x6b3028, 1).moveTo(-13, 29).lineTo(12, 25).lineStyle(0);
+      } else {
+        ch.mouth.lineStyle(4, 0x6b3028, .85).moveTo(-11, 27).quadraticCurveTo(0, 32, 11, 27).lineStyle(0);
+      }
+
+      drawArms(ch, pose, t);
+      ch.shadow.scale.x = 1 / breathe;
+      ch.shadow.alpha = .45 * alpha;
+    }
+
+    function drawArms(ch, pose, t) {
+      const g = ch.arms;
+      const yShoulder = -ch.height - 23;
+      const shoulderX = ch.width * .44;
+      const wave = Math.sin(t * 2.3 + ch.phase) * 5 * motionScale;
+      let left = [-shoulderX, yShoulder, -shoulderX - 24, yShoulder + 42, -shoulderX - 18, yShoulder + 76];
+      let right = [shoulderX, yShoulder, shoulderX + 24, yShoulder + 42, shoulderX + 18, yShoulder + 76];
+
+      if (pose === "hero") {
+        left = [-shoulderX, yShoulder, -shoulderX - 52, yShoulder - 13 + wave, -shoulderX - 86, yShoulder + 5 + wave];
+        right = [shoulderX, yShoulder, shoulderX + 52, yShoulder - 13 - wave, shoulderX + 86, yShoulder + 5 - wave];
+      } else if (pose === "shock") {
+        left = [-shoulderX, yShoulder, -shoulderX - 42, yShoulder - 42, -28, -ch.height - 111];
+        right = [shoulderX, yShoulder, shoulderX + 42, yShoulder - 42, 28, -ch.height - 111];
+      } else if (pose === "suspicious") {
+        left = [-shoulderX, yShoulder, -shoulderX - 8, yShoulder + 35, 21, yShoulder + 45];
+        right = [shoulderX, yShoulder, shoulderX + 8, yShoulder + 35, -22, yShoulder + 49];
+      } else if (pose === "point") {
+        left = [-shoulderX, yShoulder, -shoulderX - 14, yShoulder + 45, -shoulderX - 5, yShoulder + 72];
+        right = [shoulderX, yShoulder, shoulderX + 55, yShoulder - 16, shoulderX + 110, yShoulder - 30];
+      } else if (pose === "handshake-left") {
+        right = [shoulderX, yShoulder, shoulderX + 50, yShoulder + 26, shoulderX + 103, yShoulder + 18];
+      } else if (pose === "handshake-right") {
+        left = [-shoulderX, yShoulder, -shoulderX - 50, yShoulder + 26, -shoulderX - 103, yShoulder + 18];
+      } else if (pose === "celebrate") {
+        left = [-shoulderX, yShoulder, -shoulderX - 42, yShoulder - 58 + wave, -shoulderX - 20, yShoulder - 105 + wave];
+        right = [shoulderX, yShoulder, shoulderX + 42, yShoulder - 58 - wave, shoulderX + 20, yShoulder - 105 - wave];
+      } else if (pose === "facepalm") {
+        right = [shoulderX, yShoulder, shoulderX + 38, yShoulder - 38, 14, -ch.height - 122];
+      }
+
+      g.clear();
+      g.lineStyle(20, ch.palette.dark, 1, .5, true);
+      g.moveTo(left[0], left[1]).lineTo(left[2], left[3]).lineTo(left[4], left[5]);
+      g.moveTo(right[0], right[1]).lineTo(right[2], right[3]).lineTo(right[4], right[5]);
+      g.lineStyle(0);
+      g.beginFill(SKIN, 1).drawCircle(left[4], left[5], 12).drawCircle(right[4], right[5], 12).endFill();
+    }
+
+    function hideAllCharacters() {
+      characters.forEach(ch => { ch.root.alpha = 0; });
+    }
+
+    function lineupScene(t) {
+      const local = t - 8;
+      const cols = [
+        { start: 120, gap: 90 },
+        { start: 735, gap: 90 },
+        { start: 1350, gap: 90 }
+      ];
+      characters.forEach(ch => {
+        const c = cols[ch.groupIndex];
+        const entranceTime = ch.groupIndex * .5 + ch.memberIndex * .12;
+        const ent = clamp((local - entranceTime) / .75);
+        const y = ch.groupIndex === 1 ? 852 : 865;
+        const sc = ch.groupIndex === 1 ? .75 : .72;
+        const pose = ch.groupIndex === 1
+          ? (ch.memberIndex === 0 ? "suspicious" : (ch.memberIndex % 2 ? "smug" : "hero"))
+          : (ch.memberIndex === 2 ? "hero" : "neutral");
+        positionCharacter(ch, c.start + ch.memberIndex * c.gap, y, sc, 1, pose, t, {
+          entrance: ent,
+          headTilt: ch.groupIndex === 1 ? -.02 + ch.memberIndex * .008 : 0
+        });
+      });
+    }
+
+    function amxScene(t) {
+      const local = t - 16;
+      characters.forEach(ch => {
+        const angle = Math.PI * .1 + (ch.id / 17) * Math.PI * .8;
+        const radiusX = 720;
+        const radiusY = 270;
+        const x = 960 + Math.cos(angle) * radiusX;
+        const y = 905 - Math.sin(angle) * radiusY * .28;
+        const ent = clamp((local - ch.id * .025) / .8);
+        positionCharacter(ch, x, y, .65, .9, ch.memberIndex % 3 === 0 ? "hero" : "neutral", t, {
+          entrance: ent,
+          lookX: x < 960 ? 4 : -4
+        });
+      });
+    }
+
+    function summitScene(t) {
+      const local = t - 24.5;
+      const reps = [0, 6, 12];
+      characters.forEach(ch => {
+        if (reps.includes(ch.id)) {
+          const slot = reps.indexOf(ch.id);
+          const xs = [560, 960, 1360];
+          let pose = "neutral";
+          if (local > 4 && local < 8) pose = slot === 0 ? "handshake-left" : slot === 2 ? "handshake-right" : "hero";
+          if (slot === 1 && local > 8.8) pose = "suspicious";
+          positionCharacter(ch, xs[slot], 720, 1.22, 1, pose, t, {
+            entrance: clamp((local - slot * .18) / .7),
+            headTilt: slot === 1 && local > 8.8 ? -.11 : 0,
+            lookX: slot === 1 && local > 8.8 ? 5 : (slot === 0 ? 3 : slot === 2 ? -3 : 0)
+          });
+        } else {
+          const g = ch.groupIndex;
+          const m = ch.memberIndex - 1;
+          const bayX = [280, 960, 1640][g];
+          const x = bayX + (m - 2) * 57;
+          const y = 904 + (m % 2) * 7;
+          positionCharacter(ch, x, y, .38, .24, g === 1 && local > 8.8 ? "smug" : "neutral", t, { entrance: 1 });
+        }
+      });
+    }
+
+    function decisionScene(t) {
+      const local = t - 37.5;
+      characters.forEach(ch => {
+        if (ch.groupIndex === 1) {
+          const x = 630 + ch.memberIndex * 132;
+          const y = ch.memberIndex === 0 ? 765 : 842 + (ch.memberIndex % 2) * 12;
+          const scale = ch.memberIndex === 0 ? 1.3 : .92;
+          let pose = ch.memberIndex === 0 ? "point" : (ch.memberIndex % 2 ? "suspicious" : "smug");
+          if (local > 8.3) pose = ch.memberIndex === 0 ? "hero" : "celebrate";
+          positionCharacter(ch, x, y, scale, 1, pose, t, {
+            entrance: clamp((local - .3 - ch.memberIndex * .07) / .75),
+            lookX: 4
+          });
+        } else {
+          const x = ch.groupIndex === 0 ? 155 + ch.memberIndex * 56 : 1470 + ch.memberIndex * 56;
+          positionCharacter(ch, x, 875, .34, .18, "neutral", t, { entrance: 1 });
+        }
+      });
+    }
+
+    function falloutScene(t) {
+      const local = t - 50;
+      characters.forEach(ch => {
+        if (ch.groupIndex === 0 || ch.groupIndex === 2) {
+          const baseX = ch.groupIndex === 0 ? 165 : 1255;
+          const x = baseX + ch.memberIndex * 100;
+          const reactionDelay = ch.memberIndex * .16 + (ch.groupIndex === 2 ? .2 : 0);
+          const reacted = local > reactionDelay + .65;
+          const poses = ["shock", "facepalm", "shock", "angry", "facepalm", "sideeye"];
+          positionCharacter(ch, x, 825 + (ch.memberIndex % 2) * 18, .88, 1, reacted ? poses[ch.memberIndex] : "neutral", t, {
+            entrance: clamp((local - reactionDelay) / .35),
+            lean: reacted ? (ch.memberIndex % 2 ? -.035 : .035) : 0,
+            lookX: ch.groupIndex === 0 ? 5 : -5
+          });
+        } else {
+          const x = 770 + ch.memberIndex * 84;
+          positionCharacter(ch, x, 965, .48, .52, ch.memberIndex % 2 ? "smug" : "suspicious", t, { entrance: 1 });
+        }
+      });
+    }
+
+    function legendScene(t) {
+      const local = t - 60;
+      characters.forEach(ch => {
+        if (ch.groupIndex === 1) {
+          const x = 640 + ch.memberIndex * 132;
+          const arch = Math.abs(2.5 - ch.memberIndex) * 18;
+          positionCharacter(ch, x, 790 + arch, 1.02, 1, ch.memberIndex % 2 ? "celebrate" : "hero", t, {
+            entrance: clamp((local - ch.memberIndex * .08) / .7)
+          });
+        } else {
+          const sideIndex = ch.groupIndex === 0 ? ch.memberIndex : 5 - ch.memberIndex;
+          const x = ch.groupIndex === 0 ? 95 + sideIndex * 72 : 1465 + sideIndex * 72;
+          positionCharacter(ch, x, 900 + (sideIndex % 2) * 13, .55, .72, ch.memberIndex % 2 ? "sideeye" : "facepalm", t, {
+            entrance: clamp((local - .3) / .7),
+            lookX: ch.groupIndex === 0 ? 5 : -5
+          });
+        }
+      });
+    }
+
+    function endScene(t) {
+      characters.forEach(ch => {
+        if (ch.groupIndex === 1) {
+          const x = 700 + ch.memberIndex * 104;
+          positionCharacter(ch, x, 905, .58, .26, ch.memberIndex % 2 ? "smug" : "hero", t, { entrance: 1 });
+        } else {
+          ch.root.alpha = 0;
+        }
+      });
+    }
+
+    // SCENE DRAWING HELPERS
+    function resetVisualLayers() {
+      bgLayer.clear();
+      farLayer.clear();
+      propLayer.clear();
+      fxLayer.clear();
+      transitionLayer.clear();
+      symbolText.visible = false;
+      symbolGlow.visible = false;
+      boardText.visible = false;
+      microText.visible = false;
+      groupLabelTexts.forEach(label => { label.visible = false; });
+      scoreLabelTexts.forEach(label => { label.visible = false; });
+      symbolLayer.position.set(0, 0);
+      symbolLayer.rotation = 0;
+      symbolLayer.scale.set(1);
+    }
+
+    function drawFloorGrid(g, horizon, color, alpha, t, vanishingX = 960) {
+      g.lineStyle(2, color, alpha);
+      for (let i = -9; i <= 9; i++) {
+        g.moveTo(vanishingX, horizon).lineTo(vanishingX + i * 220, DESIGN_H);
+      }
+      const shift = (t * 24) % 70;
+      for (let y = horizon + 20 + shift; y < DESIGN_H; y += 70) {
+        const perspective = (y - horizon) / (DESIGN_H - horizon);
+        g.moveTo(0, y).lineTo(DESIGN_W, y + perspective * 8);
+      }
+      g.lineStyle(0);
+    }
+
+    function drawOpening(t) {
+      bgLayer.beginFill(0x020304, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      const glow = .08 + .06 * Math.sin(t * .8);
+      beam(farLayer, [960, 90, 420, 1080, 1500, 1080], 0xffd980, glow);
+      ring(farLayer, 960, 520, 250 + t * 10, 0xd49934, .08, 2);
+      drawMotes(t, 0xffd992, .16, .35);
+    }
+
+    function drawIntro(t) {
+      const local = t - 8;
+      bgLayer.beginFill(0x070b12, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      bgLayer.beginFill(0x121927, .85).drawRect(0, 540, DESIGN_W, 540).endFill();
+      drawFloorGrid(farLayer, 620, 0x87acd4, .08, t);
+
+      const centers = [345, 960, 1575];
+      GROUPS.forEach((grp, i) => {
+        const hot = i === 1 ? .22 : .13;
+        beam(farLayer, [centers[i] - 48, 70, centers[i] - 280, 920, centers[i] + 280, 920, centers[i] + 48, 70], grp.light, hot);
+        propLayer.beginFill(grp.main, .24).drawEllipse(centers[i] - 250, 815, 500, 105).endFill();
+        propLayer.lineStyle(4, grp.light, .6).drawEllipse(centers[i] - 250, 815, 500, 105).lineStyle(0);
+        roundRect(propLayer, centers[i] - 115, 900, 230, 64, 12, 0x080b10, .9, grp.light, .55, 2);
+        groupLabelTexts[i].position.set(centers[i], 932);
+        groupLabelTexts[i].style.fill = grp.accent;
+        groupLabelTexts[i].visible = local > 1;
+      });
+
+      drawMotes(t, 0xc9e8ff, .1, .55);
+    }
+
+    function drawAMX(t) {
+      const local = t - 16;
+      bgLayer.beginFill(0x08141a, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      bgLayer.beginFill(0x163745, .75).drawRect(0, 410, DESIGN_W, 670).endFill();
+      beam(farLayer, [960, 80, 460, 960, 1460, 960], 0xffe28b, .14);
+      beam(farLayer, [960, 160, 700, 980, 1220, 980], 0x66e4dd, .12);
+      for (let i = 0; i < 5; i++) {
+        ring(farLayer, 960, 500, 210 + i * 70 + Math.sin(t * .8 + i) * 8 * motionScale, i % 2 ? 0x6fe6d7 : 0xffd465, .13 - i * .015, 3);
+      }
+      farLayer.beginFill(0xffdc74, .15).drawCircle(960, 500, 250).endFill();
+
+      symbolText.text = "A   M   X";
+      symbolGlow.text = symbolText.text;
+      symbolText.style.fontSize = 204;
+      symbolText.style.fill = [0xaee8ff, 0xffe08a, 0xb7f3d0];
+      symbolGlow.style = symbolText.style.clone();
+      symbolGlow.style.fill = 0xffdd74;
+      symbolText.position.set(960, 500);
+      symbolGlow.position.set(960, 500);
+      const reveal = easeOut(clamp((local - 1) / 1.3));
+      symbolText.scale.set(.7 + reveal * .3);
+      symbolGlow.scale.set(.8 + reveal * .35 + Math.sin(t * 2) * .02);
+      symbolText.alpha = reveal;
+      symbolGlow.alpha = reveal * .28;
+      symbolText.visible = symbolGlow.visible = true;
+
+      microText.text = "MAXIMUM TOTAL POINTS • COOPERATION MODE";
+      microText.position.set(960, 625);
+      microText.alpha = clamp((local - 2.2) / .8);
+      microText.visible = true;
+      drawMotes(t, 0xffefae, .18, -.25);
+    }
+
+    function drawSummit(t) {
+      const local = t - 24.5;
+      bgLayer.beginFill(0x05080e, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      bgLayer.beginFill(0x111a25, .8).drawRect(0, 440, DESIGN_W, 640).endFill();
+      beam(farLayer, [960, 40, 690, 780, 1230, 780], 0xf7cf72, .12);
+      [280, 960, 1640].forEach((x, i) => {
+        const col = GROUPS[i].light;
+        roundRect(farLayer, x - 235, 780, 470, 205, 30, 0x0a0e15, .82, col, .2, 3);
+        farLayer.beginFill(col, .05).drawRect(x - 210, 805, 420, 150).endFill();
+      });
+      propLayer.beginFill(0x11151d, 1).drawEllipse(380, 610, 1160, 300).endFill();
+      propLayer.lineStyle(7, 0x8e7650, .65).drawEllipse(380, 610, 1160, 300).lineStyle(0);
+      propLayer.beginFill(0xffcf60, .08).drawEllipse(500, 665, 920, 170).endFill();
+      for (let i = 0; i < 3; i++) {
+        const x = [615, 960, 1305][i];
+        roundRect(propLayer, x - 73, 681, 146, 56, 12, GROUPS[i].dark, .92, GROUPS[i].light, .55, 3);
+      }
+      propLayer.lineStyle(3, 0xf2ca70, .3).moveTo(960, 610).lineTo(960, 760).lineStyle(0);
+
+      if (local > 4 && local < 8.7) {
+        const trustPulse = .2 + .16 * Math.sin(t * 4);
+        propLayer.beginFill(0xffd66a, trustPulse).drawCircle(960, 707, 34).endFill();
+      }
+      if (local > 8.7) {
+        const nAlpha = clamp((local - 8.7) / 1);
+        symbolText.text = "N";
+        symbolGlow.text = "N";
+        symbolText.style.fontSize = 170;
+        symbolText.style.fill = 0xffb52f;
+        symbolGlow.style = symbolText.style.clone();
+        symbolGlow.style.fill = 0xff4b30;
+        symbolText.position.set(1190, 285);
+        symbolGlow.position.set(1190, 285);
+        symbolText.rotation = -.08;
+        symbolGlow.rotation = -.08;
+        symbolText.alpha = nAlpha * .82;
+        symbolGlow.alpha = nAlpha * (.18 + .08 * Math.sin(t * 5));
+        symbolText.scale.set(.7 + nAlpha * .3);
+        symbolGlow.scale.set(1.2 + Math.sin(t * 3) * .08);
+        symbolText.visible = symbolGlow.visible = true;
+        farLayer.lineStyle(3, 0xff9d2f, nAlpha * .25).moveTo(1110, 340).lineTo(1035, 445).lineStyle(0);
+      }
+      drawMotes(t, 0xadcaff, .1, .25);
+    }
+
+    function drawDecision(t) {
+      const local = t - 37.5;
+      bgLayer.beginFill(0x0a0505, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      bgLayer.beginFill(0x2a0d0a, .88).drawRect(0, 420, DESIGN_W, 660).endFill();
+      beam(farLayer, [960, 40, 510, 1080, 1410, 1080], 0xff512f, .17);
+      drawFloorGrid(farLayer, 650, 0xff6a43, .1, t, 960);
+      for (let i = 0; i < 6; i++) {
+        const x = 155 + i * 56;
+        roundRect(farLayer, x - 25, 778, 50, 94, 10, 0x0a1d34, .7, 0x4db4ff, .22, 2);
+      }
+      for (let i = 0; i < 6; i++) {
+        const x = 1470 + i * 56;
+        roundRect(farLayer, x - 25, 778, 50, 94, 10, 0x0b2818, .7, 0x53db88, .22, 2);
+      }
+
+      roundRect(propLayer, 660, 610, 600, 190, 34, 0x10131a, 1, 0xffb93c, .6, 5);
+      propLayer.beginFill(0x240b08, 1).drawEllipse(760, 650, 400, 92).endFill();
+      propLayer.lineStyle(6, 0xff9f26, .75).drawEllipse(760, 650, 400, 92).lineStyle(0);
+
+      const warning = clamp((local - 5.5) / 2.2);
+      const impact = clamp((local - 8.4) / .35);
+      const nScale = local < 8.4 ? .42 + warning * .22 : .64 + easeOut(impact) * 1.32;
+      symbolText.text = "N";
+      symbolGlow.text = "N";
+      symbolText.style.fontSize = 430;
+      symbolText.style.fill = 0xffc13c;
+      symbolText.style.stroke = 0x5b0d08;
+      symbolText.style.strokeThickness = 18;
+      symbolGlow.style = symbolText.style.clone();
+      symbolGlow.style.fill = 0xff3828;
+      symbolText.position.set(960, 420);
+      symbolGlow.position.set(960, 420);
+      symbolText.scale.set(nScale);
+      symbolGlow.scale.set(nScale * (1.15 + Math.sin(t * 8) * .025));
+      symbolText.alpha = local > 3.8 ? clamp((local - 3.8) / .9) : 0;
+      symbolGlow.alpha = symbolText.alpha * (.18 + impact * .35);
+      symbolText.visible = symbolGlow.visible = true;
+
+      if (local > 7.6) {
+        const buttonGlow = .25 + impact * .55 + .12 * Math.sin(t * 12);
+        propLayer.beginFill(0xffe168, buttonGlow).drawEllipse(885, 676, 150, 38).endFill();
+      }
+      if (impact > 0) {
+        for (let i = 0; i < 18; i++) {
+          const a = i / 18 * Math.PI * 2;
+          const r = impact * (120 + (i % 4) * 56);
+          fxLayer.lineStyle(5 - (i % 3), i % 2 ? 0xffd55c : 0xff482f, (1 - impact) * .8 + .15)
+            .moveTo(960 + Math.cos(a) * 80, 420 + Math.sin(a) * 80)
+            .lineTo(960 + Math.cos(a) * r, 420 + Math.sin(a) * r)
+            .lineStyle(0);
+        }
+      }
+      drawMotes(t, 0xff8a48, .22, 1.15);
+    }
+
+    function drawFallout(t) {
+      const local = t - 50;
+      bgLayer.beginFill(0x05070a, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      bgLayer.beginFill(0x071b31, .85).drawRect(0, 0, 850, DESIGN_H).endFill();
+      bgLayer.beginFill(0x092b1b, .85).drawRect(1070, 0, 850, DESIGN_H).endFill();
+      beam(farLayer, [390, 30, 35, 1000, 770, 1000], 0x4db5ff, .12);
+      beam(farLayer, [1530, 30, 1150, 1000, 1890, 1000], 0x59df8f, .12);
+      propLayer.beginFill(0x050507, .95).drawPolygon([850, 0, 1070, 0, 1160, 1080, 760, 1080]).endFill();
+
+      const trust = 1 - easeInOut(clamp((local - .3) / 4.2));
+      roundRect(propLayer, 770, 145, 380, 120, 22, 0x090b10, .92, 0xffcf63, .3, 3);
+      roundRect(propLayer, 815, 217, 290, 20, 10, 0x24262c, 1);
+      const meterColor = trust > .5 ? 0x63dc8f : trust > .2 ? 0xffc94e : 0xff4b3e;
+      roundRect(propLayer, 815, 217, 290 * trust, 20, 10, meterColor, 1);
+      propLayer.lineStyle(2, 0xffffff, .14).moveTo(960, 215).lineTo(960, 242).lineStyle(0);
+
+      boardText.text = "TRUST IN GROUP 2";
+      boardText.style.fontSize = 35;
+      boardText.style.letterSpacing = 5;
+      boardText.position.set(960, 184);
+      boardText.visible = true;
+      microText.text = trust > .72 ? "OPTIMISTIC" : trust > .38 ? "CONCERNING" : trust > .08 ? "CRITICAL" : "TRUST: BROKEN";
+      microText.style.fill = meterColor;
+      microText.position.set(960, 280);
+      microText.visible = true;
+
+      drawMotes(t, 0xcad8ff, .1, .5);
+    }
+
+    function drawLegend(t) {
+      const local = t - 60;
+      bgLayer.beginFill(0x070605, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      bgLayer.beginFill(0x211408, .88).drawRect(0, 390, DESIGN_W, 690).endFill();
+      beam(farLayer, [960, 15, 520, 1020, 1400, 1020], 0xffc44f, .18);
+      drawFloorGrid(farLayer, 620, 0xffc659, .08, t);
+
+      roundRect(propLayer, 520, 250, 880, 310, 28, 0x08090c, .94, 0xffd16b, .32, 4);
+      const scores = [
+        { x: 700, label: "GROUP 1", score: "DIGNITY", color: GROUPS[0].light },
+        { x: 960, label: "GROUP 2", score: "WIN*", color: GROUPS[1].accent },
+        { x: 1220, label: "GROUP 3", score: "CHARACTER", color: GROUPS[2].light }
+      ];
+      scores.forEach((s, i) => {
+        propLayer.beginFill(s.color, i === 1 ? .2 : .09).drawRoundedRect(s.x - 108, 305, 216, 145, 16).endFill();
+        propLayer.lineStyle(i === 1 ? 4 : 2, s.color, i === 1 ? .75 : .32).drawRoundedRect(s.x - 108, 305, 216, 145, 16).lineStyle(0);
+        scoreLabelTexts[i].text = `${s.label}\n${s.score}`;
+        scoreLabelTexts[i].style.fill = s.color;
+        scoreLabelTexts[i].position.set(s.x, 377);
+        scoreLabelTexts[i].visible = true;
+      });
+
+      boardText.text = "THE TOTALLY OFFICIAL SCOREBOARD";
+      boardText.style.fontSize = 35;
+      boardText.style.letterSpacing = 5;
+      boardText.position.set(960, 278);
+      boardText.visible = true;
+      microText.text = "*ACCORDING TO GROUP 2";
+      microText.style.fontSize = 20;
+      microText.style.fill = 0xf5ebd3;
+      microText.position.set(960, 488);
+      microText.visible = true;
+
+      const trophyRise = easeOut(clamp((local - 1.2) / 1.1));
+      propLayer.beginFill(0xffc647, .95)
+        .drawRoundedRect(925, 510 - trophyRise * 58, 70, 76, 16)
+        .drawRoundedRect(895, 570 - trophyRise * 58, 130, 24, 8)
+        .endFill();
+      propLayer.lineStyle(13, 0xffd66b, .85)
+        .arc(923, 540 - trophyRise * 58, 34, Math.PI * .55, Math.PI * 1.45)
+        .arc(997, 540 - trophyRise * 58, 34, -Math.PI * .45, Math.PI * .45)
+        .lineStyle(0);
+      drawMotes(t, 0xffd56b, .2, -.5);
+    }
+
+    function drawEnd(t) {
+      const local = t - 69;
+      bgLayer.beginFill(0x020203, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+      bgLayer.beginFill(0x160704, .7).drawCircle(960, 520, 520).endFill();
+      beam(farLayer, [960, 30, 600, 1040, 1320, 1040], 0xffa62f, .13);
+      for (let i = 0; i < 6; i++) {
+        ring(farLayer, 960, 510, 150 + i * 90 + Math.sin(t + i) * 5, 0xffb340, .08 - i * .009, 2);
+      }
+      if (local > 5.15) {
+        const drop = easeOut(clamp((local - 5.15) / .55));
+        symbolText.text = "N";
+        symbolGlow.text = "N";
+        symbolText.style.fontSize = 120;
+        symbolText.style.fill = 0xffc14b;
+        symbolGlow.style = symbolText.style.clone();
+        symbolGlow.style.fill = 0xff4b2d;
+        symbolText.position.set(960, -120 + drop * 875);
+        symbolGlow.position.copyFrom(symbolText.position);
+        symbolText.rotation = (1 - drop) * -.55 + Math.sin(local * 10) * (1 - drop) * .04;
+        symbolGlow.rotation = symbolText.rotation;
+        symbolText.alpha = 1;
+        symbolGlow.alpha = .3;
+        symbolText.scale.set(.58);
+        symbolGlow.scale.set(.73);
+        symbolText.visible = symbolGlow.visible = true;
+      }
+      drawMotes(t, 0xffcc6d, .14, .2);
+    }
+
+    function drawTransition(t) {
+      const boundaries = [8, 16, 24.5, 37.5, 50, 60, 69];
+      let opacity = 0;
+      boundaries.forEach(b => {
+        const d = Math.abs(t - b);
+        if (d < .34) opacity = Math.max(opacity, 1 - d / .34);
+      });
+      if (t < .12) opacity = Math.max(opacity, 1 - t / .12);
+      transitionLayer.beginFill(0x000000, opacity).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
+    }
+
+    let lastScene = -1;
+    function renderFrame(t) {
+      resetVisualLayers();
+      hideAllCharacters();
+      let scene = 0;
+      if (t < 8) {
+        drawOpening(t);
+      } else if (t < 16) {
+        scene = 1; drawIntro(t); lineupScene(t);
+      } else if (t < 24.5) {
+        scene = 2; drawAMX(t); amxScene(t);
+      } else if (t < 37.5) {
+        scene = 3; drawSummit(t); summitScene(t);
+      } else if (t < 50) {
+        scene = 4; drawDecision(t); decisionScene(t);
+      } else if (t < 60) {
+        scene = 5; drawFallout(t); falloutScene(t);
+      } else if (t < 69) {
+        scene = 6; drawLegend(t); legendScene(t);
+      } else {
+        scene = 7; drawEnd(t); endScene(t);
+      }
+
+      // Camera-like motion and impact shake.
+      let shakeX = 0, shakeY = 0, zoom = 1;
+      const impactN = pulse(t, 46.15, .5);
+      const trustCrash = pulse(t, 55.65, .35);
+      const shake = (impactN * 26 + trustCrash * 11) * motionScale;
+      if (shake > 0) {
+        shakeX = Math.sin(t * 93) * shake;
+        shakeY = Math.cos(t * 71) * shake * .65;
+        zoom += impactN * .025;
+      }
+      const driftX = Math.sin(t * .13 + scene) * 7 * motionScale;
+      const driftY = Math.cos(t * .11 + scene) * 4 * motionScale;
+      stage.pivot.set(DESIGN_W / 2, DESIGN_H / 2);
+      stage.position.set(DESIGN_W / 2 + shakeX + driftX, DESIGN_H / 2 + shakeY + driftY);
+      stage.scale.set(zoom);
+      drawTransition(t);
+      app.renderer.render(stage);
+      lastScene = scene;
+    }
+
+    // AUDIO — Mixkit Free License assets, backed by the original procedural
+    // sound design whenever a remote asset is unavailable.
+    // Music: "Epical Drums 01" by Grigoriy Nuzhny.
+    const AUDIO_ASSETS = Object.freeze({
+      music: "https://assets.mixkit.co/music/676/676.mp3",
+      heartbeat: "https://assets.mixkit.co/active_storage/sfx/488/488-preview.mp3",
+      deepImpact: "https://assets.mixkit.co/active_storage/sfx/1143/1143-preview.mp3",
+      glassHit: "https://assets.mixkit.co/active_storage/sfx/677/677-preview.mp3",
+      bigImpact: "https://assets.mixkit.co/active_storage/sfx/788/788-preview.mp3",
+      tunnelWhoosh: "https://assets.mixkit.co/active_storage/sfx/1486/1486-preview.mp3",
+      orchestra: "https://assets.mixkit.co/active_storage/sfx/2290/2290-preview.mp3",
+      fastWhoosh: "https://assets.mixkit.co/active_storage/sfx/1492/1492-preview.mp3",
+      magicSparkle: "https://assets.mixkit.co/active_storage/sfx/2350/2350-preview.mp3",
+      logoImpact: "https://assets.mixkit.co/active_storage/sfx/2900/2900-preview.mp3",
+      brassHum: "https://assets.mixkit.co/active_storage/sfx/2282/2282-preview.mp3",
+      tapeRewind: "https://assets.mixkit.co/active_storage/sfx/1088/1088-preview.mp3",
+      trailerRiser: "https://assets.mixkit.co/active_storage/sfx/790/790-preview.mp3",
+      reverseImpact: "https://assets.mixkit.co/active_storage/sfx/784/784-preview.mp3",
+      glitchHit: "https://assets.mixkit.co/active_storage/sfx/679/679-preview.mp3",
+      warfareHorn: "https://assets.mixkit.co/active_storage/sfx/2289/2289-preview.mp3",
+      drumHit: "https://assets.mixkit.co/active_storage/sfx/546/546-preview.mp3",
+      metalExplosion: "https://assets.mixkit.co/active_storage/sfx/1687/1687-preview.mp3",
+      trumpetFanfare: "https://assets.mixkit.co/active_storage/sfx/2293/2293-preview.mp3",
+      angryCrowd: "https://assets.mixkit.co/active_storage/sfx/458/458-preview.mp3",
+      victoryCrowd: "https://assets.mixkit.co/active_storage/sfx/462/462-preview.mp3",
+      epicWhoosh: "https://assets.mixkit.co/active_storage/sfx/2918/2918-preview.mp3",
+      crowdLaugh: "https://assets.mixkit.co/active_storage/sfx/424/424-preview.mp3"
+    });
+
+    class TrailerAudio {
+      constructor() {
+        this.ctx = null;
+        this.output = null;
+        this.compressor = null;
+        this.bed = [];
+        this.noise = null;
+        this.muted = false;
+        this.samples = new Map();
+        this.activeSamples = new Set();
+        this.music = null;
+        this.musicDesired = false;
+        this.musicWasPlaying = false;
+        this.musicVolume = .2;
+        this.fadeToken = 0;
+      }
+
+      async init() {
+        if (this.ctx) {
+          await this.ctx.resume();
+          return;
+        }
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContext();
+        this.output = this.ctx.createGain();
+        this.output.gain.value = .72;
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.value = -18;
+        this.compressor.knee.value = 18;
+        this.compressor.ratio.value = 5;
+        this.compressor.attack.value = .008;
+        this.compressor.release.value = .28;
+        this.output.connect(this.compressor);
+        this.compressor.connect(this.ctx.destination);
+        this.noise = this.makeNoiseBuffer(4);
+        this.prepareMedia();
+      }
+
+      prepareMedia() {
+        Object.entries(AUDIO_ASSETS).forEach(([name, url]) => {
+          const media = new Audio(url);
+          media.preload = name === "music" ? "auto" : "metadata";
+          media.playsInline = true;
+          media.muted = this.muted;
+          if (name === "music") {
+            media.volume = this.musicVolume;
+            media.addEventListener("error", () => {
+              this.musicDesired = false;
+            }, { once: true });
+            this.music = media;
+          } else {
+            this.samples.set(name, media);
+          }
+          media.load();
+        });
+      }
+
+      makeNoiseBuffer(seconds) {
+        const len = this.ctx.sampleRate * seconds;
+        const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          last = last * .985 + white * .015;
+          data[i] = last * 3.4;
+        }
+        return buffer;
+      }
+
+      setMuted(value) {
+        this.muted = value;
+        if (this.output && this.ctx) {
+          this.output.gain.setTargetAtTime(value ? 0 : .72, this.ctx.currentTime, .025);
+        }
+        if (this.music) this.music.muted = value;
+        this.activeSamples.forEach(media => {
+          media.muted = value;
+        });
+      }
+
+      startBed() {
+        if (!this.ctx) return;
+        this.stopBed();
+        const now = this.ctx.currentTime;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 170;
+        filter.Q.value = .7;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(.028, now + 1.5);
+        [36, 54, 72].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = i === 0 ? "sine" : "triangle";
+          osc.frequency.value = freq;
+          osc.detune.value = i * 3 - 2;
+          osc.connect(filter);
+          osc.start(now);
+          this.bed.push(osc);
+        });
+        filter.connect(gain);
+        gain.connect(this.output);
+        this.bed.push(gain, filter);
+      }
+
+      stopBed() {
+        this.bed.forEach(node => {
+          try { if (node.stop) node.stop(); } catch (_) {}
+          try { node.disconnect(); } catch (_) {}
+        });
+        this.bed = [];
+      }
+
+      startMusic(restart = true) {
+        if (!this.music) return;
+        this.fadeToken++;
+        this.musicDesired = true;
+        this.musicWasPlaying = true;
+        this.music.volume = this.musicVolume;
+        this.music.muted = this.muted;
+        if (restart) {
+          try { this.music.currentTime = 0; } catch (_) {}
+        }
+        const playPromise = this.music.play();
+        if (playPromise) {
+          playPromise.catch(() => {
+            this.musicWasPlaying = false;
+          });
+        }
+      }
+
+      stopMusic() {
+        this.fadeToken++;
+        this.musicDesired = false;
+        this.musicWasPlaying = false;
+        if (!this.music) return;
+        this.music.pause();
+        try { this.music.currentTime = 0; } catch (_) {}
+        this.music.volume = this.musicVolume;
+      }
+
+      fadeMusic(target = .035, duration = 1.4) {
+        if (!this.music || this.music.paused) return;
+        const media = this.music;
+        const from = media.volume;
+        const startedAt = performance.now();
+        const token = ++this.fadeToken;
+        const update = now => {
+          if (token !== this.fadeToken || !this.music) return;
+          const progress = Math.min(1, (now - startedAt) / Math.max(1, duration * 1000));
+          media.volume = from + (target - from) * progress;
+          if (progress < 1) requestAnimationFrame(update);
+        };
+        requestAnimationFrame(update);
+      }
+
+      sample(name, volume = .45, rate = 1, fallbackMethod = null, fallbackArgs = [], maxMs = 0) {
+        const template = this.samples.get(name);
+        let usedFallback = false;
+        const fallback = () => {
+          if (usedFallback) return;
+          usedFallback = true;
+          if (fallbackMethod && typeof this[fallbackMethod] === "function") {
+            this[fallbackMethod](...fallbackArgs);
+          }
+        };
+        if (!template) {
+          fallback();
+          return;
+        }
+
+        const media = template.cloneNode(true);
+        media.preload = "auto";
+        media.playsInline = true;
+        media.volume = Math.max(0, Math.min(1, volume));
+        media.playbackRate = Math.max(.65, Math.min(1.5, rate));
+        media.muted = this.muted;
+        this.activeSamples.add(media);
+
+        let stopTimer = 0;
+        const cleanup = () => {
+          if (stopTimer) clearTimeout(stopTimer);
+          this.activeSamples.delete(media);
+        };
+        media.addEventListener("ended", cleanup, { once: true });
+        media.addEventListener("error", () => {
+          cleanup();
+          fallback();
+        }, { once: true });
+
+        const playPromise = media.play();
+        if (playPromise) {
+          playPromise.catch(() => {
+            cleanup();
+            fallback();
+          });
+        }
+        if (maxMs > 0) {
+          stopTimer = setTimeout(() => {
+            media.pause();
+            cleanup();
+          }, maxMs);
+        }
+      }
+
+      stopSamples() {
+        this.activeSamples.forEach(media => {
+          media.pause();
+          try { media.currentTime = 0; } catch (_) {}
+        });
+        this.activeSamples.clear();
+      }
+
+      pauseMedia() {
+        this.musicWasPlaying = Boolean(this.music && !this.music.paused);
+        if (this.music) this.music.pause();
+        this.activeSamples.forEach(media => {
+          if (!media.paused) {
+            media.dataset.resumeAfterPause = "true";
+            media.pause();
+          }
+        });
+      }
+
+      resumeMedia() {
+        if (this.music && this.musicDesired && this.musicWasPlaying) {
+          const musicPromise = this.music.play();
+          if (musicPromise) musicPromise.catch(() => {});
+        }
+        this.activeSamples.forEach(media => {
+          if (media.dataset.resumeAfterPause === "true") {
+            delete media.dataset.resumeAfterPause;
+            const samplePromise = media.play();
+            if (samplePromise) samplePromise.catch(() => {});
+          }
+        });
+      }
+
+      resetMedia() {
+        this.stopSamples();
+        this.startMusic(true);
+      }
+
+      boom(power = 1, pitch = 52) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(pitch * 1.7, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(28, pitch * .54), now + .9);
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(.32 * power, now + .012);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + 1.45);
+        filter.type = "lowpass";
+        filter.frequency.value = 220;
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.output);
+        osc.start(now);
+        osc.stop(now + 1.5);
+        this.noiseHit(now, .65, .12 * power, 170);
+      }
+
+      noiseHit(now = this.ctx.currentTime, duration = .55, volume = .12, frequency = 900) {
+        const src = this.ctx.createBufferSource();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        src.buffer = this.noise;
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(frequency, now);
+        filter.Q.value = .7;
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.output);
+        src.start(now, 0, duration);
+      }
+
+      whoosh(duration = .7, volume = .12, up = true) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        src.buffer = this.noise;
+        filter.type = "bandpass";
+        filter.Q.value = 1.1;
+        filter.frequency.setValueAtTime(up ? 180 : 2600, now);
+        filter.frequency.exponentialRampToValueAtTime(up ? 3200 : 190, now + duration);
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + duration * .55);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.output);
+        src.start(now, 0, duration);
+      }
+
+      pulse(pitch = 92, volume = .11) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = pitch;
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + .22);
+        osc.connect(gain);
+        gain.connect(this.output);
+        osc.start(now);
+        osc.stop(now + .24);
+      }
+
+      chime(notes = [220, 277, 330], spacing = .09) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          const at = now + i * spacing;
+          gain.gain.setValueAtTime(.0001, at);
+          gain.gain.exponentialRampToValueAtTime(.075, at + .03);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + 1.1);
+          osc.connect(gain);
+          gain.connect(this.output);
+          osc.start(at);
+          osc.stop(at + 1.15);
+        });
+      }
+
+      sting() {
+        if (!this.ctx) return;
+        this.chime([392, 466, 587, 784], .045);
+        this.boom(.55, 70);
+      }
+
+      comedyPlink() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [740, 555].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          const at = now + i * .13;
+          gain.gain.setValueAtTime(.09, at);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + .34);
+          osc.connect(gain);
+          gain.connect(this.output);
+          osc.start(at);
+          osc.stop(at + .36);
+        });
+      }
+    }
+
+    const audio = new TrailerAudio();
+    const audioCues = [
+      [0.35, "sample", "heartbeat", .22, 1, "pulse", [58, .09], 5000],
+      [2.1, "sample", "deepImpact", .42, 1, "boom", [.82, 52]],
+      [3.9, "sample", "glassHit", .38, 1, "boom", [.72, 50]],
+      [5.65, "sample", "bigImpact", .58, 1, "boom", [1.2, 44]],
+      [7.45, "sample", "tunnelWhoosh", .3, 1, "whoosh", [.8, .14, false], 2800],
+      [8.2, "sample", "orchestra", .33, 1, "boom", [.75, 60], 6000],
+      [11.8, "sample", "fastWhoosh", .42, 1.08, "whoosh", [.8, .12, true]],
+      [15.65, "sample", "tapeRewind", .34, 1, "whoosh", [.8, .12, false]],
+      [16.4, "sample", "magicSparkle", .28, 1, "chime", [[220, 277, 330], .11]],
+      [19.5, "chime", [262, 330, 392], .09],
+      [22.2, "sample", "logoImpact", .48, 1, "sting", []],
+      [24.6, "sample", "brassHum", .14, 1, "boom", [.58, 58], 3500],
+      [27.7, "pulse", 78, .1],
+      [29.8, "pulse", 82, .1],
+      [32.2, "sample", "magicSparkle", .24, .86, "chime", [[196, 247, 294], .12]],
+      [35.2, "sample", "tapeRewind", .3, 1.05, "comedyPlink", []],
+      [37.35, "sample", "trailerRiser", .5, 1, "whoosh", [1.2, .17, true]],
+      [38.5, "sample", "drumHit", .38, 1, "pulse", [72, .13]],
+      [40.2, "sample", "warfareHorn", .2, .92, "pulse", [69, .14], 2600],
+      [41.8, "sample", "bigImpact", .48, 1.04, "boom", [.7, 58]],
+      [43.4, "sample", "reverseImpact", .34, 1, "whoosh", [1.4, .2, true], 3800],
+      [44.4, "pulse", 56, .14],
+      [45.3, "sample", "drumHit", .42, .94, "pulse", [49, .18]],
+      [46.15, "sample", "epicWhoosh", .68, 1, "boom", [1.7, 38]],
+      [46.28, "sample", "warfareHorn", .34, 1, "sting", [], 3500],
+      [49.65, "sample", "glitchHit", .26, 1, "whoosh", [.7, .12, false], 2100],
+      [50.3, "sample", "angryCrowd", .15, 1, "boom", [.58, 55], 4600],
+      [52.5, "pulse", 70, .09],
+      [54.4, "sample", "drumHit", .38, 1.08, "pulse", [62, .13]],
+      [55.65, "sample", "metalExplosion", .62, 1, "boom", [.95, 45]],
+      [58.2, "sample", "glitchHit", .18, 1.12, "comedyPlink", [], 1700],
+      [60.1, "sample", "trumpetFanfare", .32, 1, "sting", [], 6500],
+      [63.5, "chime", [294, 370, 440], .08],
+      [65.8, "sample", "victoryCrowd", .34, 1, "sting", [], 7600],
+      [68.75, "sample", "reverseImpact", .28, 1.08, "whoosh", [1.1, .17, false], 2500],
+      [69.2, "sample", "epicWhoosh", .54, 1.04, "boom", [.85, 48], 4200],
+      [71.25, "sample", "logoImpact", .42, 1.05, "sting", [], 4500],
+      [74.25, "sample", "crowdLaugh", .12, 1, "comedyPlink", [], 1800],
+      [74.3, "fadeMusic", .025, 1.45]
+    ];
+
+    function triggerAudioCue(cue) {
+      const [, method, ...args] = cue;
+      if (typeof audio[method] === "function") audio[method](...args);
+    }
+
+    // TIMELINE CONTROL
+    const playhead = { t: 0 };
+    const screen = document.getElementById("screen");
+    const progress = document.getElementById("progress");
+    const timecode = document.getElementById("timecode");
+    const liveStatus = document.getElementById("live-status");
+    const flash = document.getElementById("flash");
+    let lastAudioTime = -0.01;
+    let started = false;
+    let playbackActive = false;
+
+    const master = gsap.timeline({
+      paused: true,
+      defaults: { ease: "power3.out" },
+      onUpdate: () => {
+        const t = playhead.t;
+        renderFrame(t);
+        progress.value = t;
+        timecode.textContent = formatTime(t) + " / 1:16";
+        if (t < lastAudioTime - .1) lastAudioTime = t;
+        audioCues.forEach(cue => {
+          if (cue[0] > lastAudioTime && cue[0] <= t) triggerAudioCue(cue);
+        });
+        lastAudioTime = t;
+      },
+      onComplete: () => {
+        playbackActive = false;
+        screen.classList.add("ended");
+        setPlayingUI(false);
+        liveStatus.textContent = "Trailer ended. Replay is available.";
+        audio.stopBed();
+        audio.stopMusic();
+        audio.stopSamples();
+      }
+    });
+
+    master.to(playhead, { t: DURATION, duration: DURATION, ease: "none" }, 0);
+
+    function addCue(id, start, hold, options = {}) {
+      const el = document.getElementById(id);
+      const reduced = prefersReducedMotion;
+      const enter = reduced ? .12 : (options.enter || .42);
+      const exit = reduced ? .12 : (options.exit || .34);
+      const startScale = reduced ? 1 : (options.scale || .82);
+      master.set(el, { display: "grid" }, start);
+      master.fromTo(el,
+        { autoAlpha: 0, scale: startScale, y: reduced ? 0 : (options.y || 24), filter: reduced ? "none" : "blur(12px)" },
+        { autoAlpha: 1, scale: 1, y: 0, filter: "blur(0px)", duration: enter },
+        start
+      );
+      if (options.punch) {
+        master.fromTo(el, { letterSpacing: ".22em" }, { letterSpacing: ".105em", duration: enter * 1.3 }, start);
+      }
+      master.to(el, {
+        autoAlpha: 0,
+        scale: reduced ? 1 : 1.055,
+        y: reduced ? 0 : -15,
+        filter: reduced ? "none" : "blur(7px)",
+        duration: exit,
+        ease: "power2.in"
+      }, start + hold - exit);
+      master.set(el, { display: "none" }, start + hold);
+    }
+
+    function addSpeechChorus() {
+      const speechLayer = document.getElementById("speech-layer");
+      const bubbles = Array.from(speechLayer.querySelectorAll(".speech-bubble"));
+      master.set(speechLayer, { display: "block", autoAlpha: 1 }, 50.25);
+      bubbles.forEach((bubble, index) => {
+        const columnDelay = (index % 6) * .13;
+        const groupDelay = index >= 6 ? .08 : 0;
+        master.fromTo(bubble,
+          {
+            autoAlpha: 0,
+            scale: prefersReducedMotion ? 1 : .55,
+            y: prefersReducedMotion ? 0 : 18,
+            rotation: prefersReducedMotion ? 0 : (index % 2 ? 2.5 : -2.5)
+          },
+          {
+            autoAlpha: 1,
+            scale: 1,
+            y: 0,
+            rotation: 0,
+            duration: prefersReducedMotion ? .12 : .34,
+            ease: "back.out(1.7)"
+          },
+          50.45 + columnDelay + groupDelay
+        );
+      });
+      master.to(speechLayer, { autoAlpha: 0, duration: .45, ease: "power2.in" }, 55.25);
+      master.set(speechLayer, { display: "none" }, 55.72);
+    }
+
+    // SCENE 1
+    addCue("cue-three", .35, 1.25, { punch: true });
+    addCue("cue-game", 2.1, 1.2, { punch: true });
+    addCue("cue-choice", 3.85, 1.25, { punch: true });
+    addCue("cue-letter", 5.55, 2.0, { scale: .7, punch: true, enter: .5 });
+
+    // SCENE 2
+    addCue("cue-entered", 8.35, 2.5, { y: -12 });
+    addCue("cue-interpretation", 11.3, 4.15, { scale: .94 });
+
+    // SCENE 3
+    addCue("cue-peace", 16.35, 3.0);
+    addCue("cue-everyone", 19.75, 3.6);
+
+    // SCENE 4
+    addCue("cue-reps", 24.8, 2.55);
+    addCue("cue-trust-formed", 27.55, 2.9);
+    addCue("cue-agreement", 30.7, 2.75);
+    addCue("cue-ideas", 33.75, 3.35, { scale: .94 });
+
+    // SCENE 5
+    addCue("cue-said", 38.0, 4.25, { scale: .94 });
+    addCue("cue-never", 42.65, 2.85, { scale: .9, punch: true });
+    addCue("cue-n", 46.05, 3.25, { scale: .25, punch: true, enter: .2, exit: .45 });
+
+    // SCENE 6
+    addSpeechChorus();
+    addCue("cue-untrusted", 56.05, 3.45, { scale: .9, punch: true });
+
+    // SCENE 7
+    addCue("cue-reputation", 60.05, 2.5);
+    addCue("cue-optional", 62.8, 2.3);
+    addCue("cue-thanks", 65.35, 3.3, { scale: .9, punch: true });
+
+    // SCENE 8
+    addCue("cue-summer", 69.05, 1.95, { scale: .72, punch: true, exit: .25 });
+    const endCard = document.getElementById("end-card");
+    const postSting = document.getElementById("post-sting");
+    const endDisclaimer = document.getElementById("end-disclaimer");
+    master.set(endCard, { display: "grid" }, 71.0);
+    master.fromTo(endCard,
+      { autoAlpha: 0, scale: prefersReducedMotion ? 1 : .62, filter: prefersReducedMotion ? "none" : "blur(15px)" },
+      { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: prefersReducedMotion ? .15 : 1.05, ease: "expo.out" },
+      71.0
+    );
+    master.fromTo(postSting,
+      { autoAlpha: 0, y: prefersReducedMotion ? 0 : 12 },
+      { autoAlpha: 1, y: 0, duration: .35 },
+      74.45
+    );
+    master.fromTo(endDisclaimer,
+      { autoAlpha: 0, y: prefersReducedMotion ? 0 : -8 },
+      { autoAlpha: 1, y: 0, duration: .4 },
+      74.35
+    );
+    master.fromTo(flash, { opacity: .78 }, { opacity: 0, duration: .26, ease: "power3.out", immediateRender: false }, 46.12);
+    master.fromTo(flash, { opacity: .34 }, { opacity: 0, duration: .3, ease: "power3.out", immediateRender: false }, 71.0);
+
+    function formatTime(seconds) {
+      const s = Math.max(0, Math.floor(seconds));
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    // PLAYBACK CONTROLS
+    const startOverlay = document.getElementById("start-overlay");
+    const startButton = document.getElementById("start-button");
+    const playPauseButton = document.getElementById("play-pause");
+    const replayButton = document.getElementById("replay");
+    const replayEndButton = document.getElementById("replay-end");
+    const muteButton = document.getElementById("mute");
+    const fullscreenButton = document.getElementById("fullscreen");
+    const playIcon = document.getElementById("play-icon");
+    const pauseIcon = document.getElementById("pause-icon");
+    const soundIcon = document.getElementById("sound-icon");
+    const mutedIcon = document.getElementById("muted-icon");
+
+    function setPlayingUI(playing) {
+      playIcon.style.display = playing ? "none" : "block";
+      pauseIcon.style.display = playing ? "block" : "none";
+      playPauseButton.setAttribute("aria-label", playing ? "Pause trailer" : "Play trailer");
+    }
+
+    async function startTrailer() {
+      await audio.init();
+      audio.startBed();
+      audio.resetMedia();
+      started = true;
+      playbackActive = true;
+      screen.classList.add("started");
+      screen.classList.remove("ended");
+      startOverlay.classList.add("hidden");
+      lastAudioTime = -0.01;
+      master.restart(true);
+      setPlayingUI(true);
+      liveStatus.textContent = "Trailer playing.";
+    }
+
+    async function replayTrailer() {
+      await audio.init();
+      await audio.ctx.resume();
+      audio.startBed();
+      audio.resetMedia();
+      screen.classList.remove("ended");
+      playbackActive = true;
+      lastAudioTime = -0.01;
+      master.restart(true);
+      setPlayingUI(true);
+      liveStatus.textContent = "Trailer replaying.";
+    }
+
+    async function togglePlay() {
+      if (!started) {
+        await startTrailer();
+        return;
+      }
+      if (master.progress() >= 1) {
+        await replayTrailer();
+      } else if (!playbackActive) {
+        if (audio.ctx) await audio.ctx.resume();
+        audio.resumeMedia();
+        master.play();
+        playbackActive = true;
+        setPlayingUI(true);
+        liveStatus.textContent = "Trailer playing.";
+      } else {
+        master.pause();
+        playbackActive = false;
+        audio.pauseMedia();
+        if (audio.ctx) await audio.ctx.suspend();
+        setPlayingUI(false);
+        liveStatus.textContent = "Trailer paused.";
+      }
+    }
+
+    function toggleMute() {
+      audio.setMuted(!audio.muted);
+      soundIcon.style.display = audio.muted ? "none" : "block";
+      mutedIcon.style.display = audio.muted ? "block" : "none";
+      muteButton.setAttribute("aria-label", audio.muted ? "Unmute sound" : "Mute sound");
+      liveStatus.textContent = audio.muted ? "Sound muted." : "Sound on.";
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          await screen.requestFullscreen();
+          fullscreenButton.setAttribute("aria-label", "Exit fullscreen");
+        } else {
+          await document.exitFullscreen();
+          fullscreenButton.setAttribute("aria-label", "Enter fullscreen");
+        }
+      } catch (_) {
+        liveStatus.textContent = "Fullscreen is not available in this browser.";
+      }
+    }
+
+    startButton.addEventListener("click", startTrailer);
+    playPauseButton.addEventListener("click", togglePlay);
+    replayButton.addEventListener("click", replayTrailer);
+    replayEndButton.addEventListener("click", replayTrailer);
+    muteButton.addEventListener("click", toggleMute);
+    fullscreenButton.addEventListener("click", toggleFullscreen);
+
+    document.addEventListener("keydown", event => {
+      if (event.target.tagName === "BUTTON") return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        togglePlay();
+      } else if (event.key.toLowerCase() === "r" && started) {
+        replayTrailer();
+      } else if (event.key.toLowerCase() === "m" && started) {
+        toggleMute();
+      } else if (event.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      } else if (event.key === "Enter" && !started) {
+        startTrailer();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && started && playbackActive && master.progress() < 1) {
+        master.pause();
+        playbackActive = false;
+        audio.pauseMedia();
+        if (audio.ctx) audio.ctx.suspend();
+        setPlayingUI(false);
+        liveStatus.textContent = "Trailer paused because the page is hidden.";
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenButton.setAttribute("aria-label", document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen");
+    });
+
+    // Initial render while the start overlay is visible.
+    renderFrame(0);
+    document.fonts.ready.then(() => {
+      [symbolText, symbolGlow, boardText, microText, ...groupLabelTexts, ...scoreLabelTexts].forEach(text => {
+        text.dirty = true;
+        if (text.updateText) text.updateText(true);
+      });
+      renderFrame(playhead.t);
+    });
+  })();
+  </script>
+</body>
+</html>
