@@ -440,10 +440,28 @@
 
     .start-deck {
       max-width: 520px;
-      margin: 1.1rem auto 1.8rem;
+      margin: 1.1rem auto .9rem;
       color: rgba(255,255,255,.68);
       font-size: clamp(.82rem, 1.2vw, 1rem);
       line-height: 1.6;
+    }
+
+    .start-disclaimer {
+      max-width: 650px;
+      margin: 0 auto 1.25rem;
+      padding: .72rem 1rem;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: .55rem;
+      color: rgba(255,255,255,.58);
+      background: rgba(255,255,255,.035);
+      font: 500 clamp(.58rem, .82vw, .72rem)/1.5 Inter, sans-serif;
+      letter-spacing: .055em;
+    }
+
+    .start-disclaimer strong {
+      color: rgba(255,225,146,.82);
+      letter-spacing: .16em;
+      text-transform: uppercase;
     }
 
     #start-button {
@@ -558,18 +576,65 @@
     }
 
     #progress {
+      --seek-progress: 0%;
       appearance: none;
       width: 100%;
-      height: 4px;
+      height: 1.75rem;
+      padding: 0;
       border: 0;
       border-radius: 99px;
-      overflow: hidden;
+      outline: none;
+      cursor: pointer;
+      touch-action: none;
+      background: transparent;
+    }
+
+    #progress::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 99px;
+      background:
+        linear-gradient(90deg,
+          #d64335 0,
+          #ffca59 var(--seek-progress),
+          rgba(255,255,255,.18) var(--seek-progress),
+          rgba(255,255,255,.18) 100%);
+    }
+
+    #progress::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      border: 2px solid #fff4ca;
+      border-radius: 50%;
+      background: #f2b638;
+      box-shadow: 0 2px 12px rgba(0,0,0,.72), 0 0 0 4px rgba(242,182,56,.14);
+    }
+
+    #progress::-moz-range-track {
+      height: 6px;
+      border-radius: 99px;
       background: rgba(255,255,255,.18);
     }
 
-    #progress::-webkit-progress-bar { background: rgba(255,255,255,.18); }
-    #progress::-webkit-progress-value { background: linear-gradient(90deg, #d64335, #ffca59); }
-    #progress::-moz-progress-bar { background: linear-gradient(90deg, #d64335, #ffca59); }
+    #progress::-moz-range-progress {
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #d64335, #ffca59);
+    }
+
+    #progress::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border: 2px solid #fff4ca;
+      border-radius: 50%;
+      background: #f2b638;
+      box-shadow: 0 2px 12px rgba(0,0,0,.72), 0 0 0 4px rgba(242,182,56,.14);
+    }
+
+    #progress:focus-visible {
+      filter: drop-shadow(0 0 5px rgba(255,202,89,.8));
+    }
 
     #timecode {
       flex: 0 0 auto;
@@ -723,7 +788,7 @@
       <div id="post-sting" aria-hidden="true">
         <strong>Thanks for the win, other groups.</strong>
       </div>
-      <div id="end-disclaimer" aria-hidden="true">No learning groups were permanently damaged in the making of this trailer.</div>
+      <div id="end-disclaimer" aria-hidden="true">No letters were harmed in the making of this trailer. N remains at large.</div>
 
       <!-- PLAYBACK CONTROLS -->
       <div id="hud" aria-label="Trailer controls">
@@ -739,7 +804,9 @@
           <svg id="muted-icon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M4 9v6h4l5 4V5L8 9zm12.6.2L15 10.8 17.2 13 15 15.2l1.6 1.6 2.2-2.2 2.2 2.2 1.6-1.6-2.2-2.2 2.2-2.2L21 9.2l-2.2 2.2z"/></svg>
         </button>
         <div id="progress-wrap">
-          <progress id="progress" max="76" value="0" aria-label="Trailer progress"></progress>
+          <input id="progress" type="range" min="0" max="76" step="0.01" value="0"
+            aria-label="Seek trailer timeline" aria-valuetext="0:00 of 1:16"
+            title="Click or drag to seek through the trailer">
           <span id="timecode" aria-hidden="true">0:00 / 1:16</span>
         </div>
         <button class="control" id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)">
@@ -755,8 +822,13 @@
           <div class="start-eyebrow">A leadership course inside joke</div>
           <h2>The Legend <span>of N</span></h2>
           <p class="start-deck">Three groups. One cooperation exercise. Six extremely trustworthy members of Group 2.</p>
+          <div class="start-disclaimer">
+            <strong>Fictionality notice</strong> — All characters and events in this trailer are fictional.
+            No real people were portrayed or used in its making. Any resemblance to actual persons,
+            groups, or suspiciously powerful letters is purely coincidental.
+          </div>
           <button id="start-button" type="button" aria-label="Start trailer with sound">▶ &nbsp; Click to start trailer</button>
-          <div class="start-meta"><span class="rating-chip">N</span> 1 minute 16 seconds · Original procedural sound · Best with sound on</div>
+          <div class="start-meta"><span class="rating-chip">N</span> 1 minute 16 seconds · Epic licensed soundtrack · Best with sound on</div>
         </div>
       </div>
 
@@ -1683,27 +1755,43 @@
     const AUDIO_ASSETS = Object.freeze({
       music: "https://assets.mixkit.co/music/676/676.mp3",
       heartbeat: "https://assets.mixkit.co/active_storage/sfx/488/488-preview.mp3",
+      mysteryHeartbeat: "https://assets.mixkit.co/active_storage/sfx/492/492-preview.mp3",
+      heartbeatAmbience: "https://assets.mixkit.co/active_storage/sfx/497/497-preview.mp3",
       deepImpact: "https://assets.mixkit.co/active_storage/sfx/1143/1143-preview.mp3",
       glassHit: "https://assets.mixkit.co/active_storage/sfx/677/677-preview.mp3",
       bigImpact: "https://assets.mixkit.co/active_storage/sfx/788/788-preview.mp3",
       tunnelWhoosh: "https://assets.mixkit.co/active_storage/sfx/1486/1486-preview.mp3",
       orchestra: "https://assets.mixkit.co/active_storage/sfx/2290/2290-preview.mp3",
       fastWhoosh: "https://assets.mixkit.co/active_storage/sfx/1492/1492-preview.mp3",
+      flyingSwoosh: "https://assets.mixkit.co/active_storage/sfx/1469/1469-preview.mp3",
+      whooshStutter: "https://assets.mixkit.co/active_storage/sfx/787/787-preview.mp3",
       magicSparkle: "https://assets.mixkit.co/active_storage/sfx/2350/2350-preview.mp3",
+      magicGlitter: "https://assets.mixkit.co/active_storage/sfx/2353/2353-preview.mp3",
       logoImpact: "https://assets.mixkit.co/active_storage/sfx/2900/2900-preview.mp3",
       brassHum: "https://assets.mixkit.co/active_storage/sfx/2282/2282-preview.mp3",
       tapeRewind: "https://assets.mixkit.co/active_storage/sfx/1088/1088-preview.mp3",
+      sciFiRewind: "https://assets.mixkit.co/active_storage/sfx/1093/1093-preview.mp3",
+      terrorSweep: "https://assets.mixkit.co/active_storage/sfx/2630/2630-preview.mp3",
       trailerRiser: "https://assets.mixkit.co/active_storage/sfx/790/790-preview.mp3",
       reverseImpact: "https://assets.mixkit.co/active_storage/sfx/784/784-preview.mp3",
       glitchHit: "https://assets.mixkit.co/active_storage/sfx/679/679-preview.mp3",
       warfareHorn: "https://assets.mixkit.co/active_storage/sfx/2289/2289-preview.mp3",
       drumHit: "https://assets.mixkit.co/active_storage/sfx/546/546-preview.mp3",
+      warDrums: "https://assets.mixkit.co/active_storage/sfx/2784/2784-preview.mp3",
+      spacePercussion: "https://assets.mixkit.co/active_storage/sfx/2787/2787-preview.mp3",
+      horrorDrum: "https://assets.mixkit.co/active_storage/sfx/565/565-preview.mp3",
+      movieImpact: "https://assets.mixkit.co/active_storage/sfx/2916/2916-preview.mp3",
       metalExplosion: "https://assets.mixkit.co/active_storage/sfx/1687/1687-preview.mp3",
+      sciFiGlitch: "https://assets.mixkit.co/active_storage/sfx/1022/1022-preview.mp3",
       trumpetFanfare: "https://assets.mixkit.co/active_storage/sfx/2293/2293-preview.mp3",
       angryCrowd: "https://assets.mixkit.co/active_storage/sfx/458/458-preview.mp3",
       victoryCrowd: "https://assets.mixkit.co/active_storage/sfx/462/462-preview.mp3",
       epicWhoosh: "https://assets.mixkit.co/active_storage/sfx/2918/2918-preview.mp3",
-      crowdLaugh: "https://assets.mixkit.co/active_storage/sfx/424/424-preview.mp3"
+      shortRiser: "https://assets.mixkit.co/active_storage/sfx/1144/1144-preview.mp3",
+      laserThunder: "https://assets.mixkit.co/active_storage/sfx/1287/1287-preview.mp3",
+      laserSwoosh: "https://assets.mixkit.co/active_storage/sfx/1467/1467-preview.mp3",
+      etherealWin: "https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3",
+      winningChimes: "https://assets.mixkit.co/active_storage/sfx/2015/2015-preview.mp3"
     });
 
     class TrailerAudio {
@@ -1863,7 +1951,16 @@
         requestAnimationFrame(update);
       }
 
-      sample(name, volume = .45, rate = 1, fallbackMethod = null, fallbackArgs = [], maxMs = 0) {
+      sample(
+        name,
+        volume = .45,
+        rate = 1,
+        fallbackMethod = null,
+        fallbackArgs = [],
+        maxMs = 0,
+        fadeInMs = 55,
+        fadeOutMs = 720
+      ) {
         const template = this.samples.get(name);
         let usedFallback = false;
         const fallback = () => {
@@ -1881,14 +1978,21 @@
         const media = template.cloneNode(true);
         media.preload = "auto";
         media.playsInline = true;
-        media.volume = Math.max(0, Math.min(1, volume));
+        const targetVolume = Math.max(0, Math.min(1, volume));
+        const fadeIn = Math.max(0, fadeInMs);
+        const fadeOut = Math.max(0, fadeOutMs);
+        media.volume = fadeIn > 0 ? 0 : targetVolume;
         media.playbackRate = Math.max(.65, Math.min(1.5, rate));
         media.muted = this.muted;
         this.activeSamples.add(media);
 
-        let stopTimer = 0;
+        let finished = false;
+        let envelopeFrame = 0;
+        const startedAt = media.currentTime;
         const cleanup = () => {
-          if (stopTimer) clearTimeout(stopTimer);
+          if (finished) return;
+          finished = true;
+          if (envelopeFrame) cancelAnimationFrame(envelopeFrame);
           this.activeSamples.delete(media);
         };
         media.addEventListener("ended", cleanup, { once: true });
@@ -1904,12 +2008,34 @@
             fallback();
           });
         }
-        if (maxMs > 0) {
-          stopTimer = setTimeout(() => {
+
+        const updateEnvelope = () => {
+          if (finished || !this.activeSamples.has(media)) return;
+          const elapsedMs = Math.max(0, ((media.currentTime - startedAt) * 1000) / media.playbackRate);
+          const naturalMs = Number.isFinite(media.duration)
+            ? Math.max(0, ((media.duration - startedAt) * 1000) / media.playbackRate)
+            : 0;
+          const totalMs = maxMs > 0 && naturalMs > 0
+            ? Math.min(maxMs, naturalMs)
+            : (maxMs > 0 ? maxMs : naturalMs);
+          let envelope = fadeIn > 0 ? Math.min(1, elapsedMs / fadeIn) : 1;
+
+          if (totalMs > 0 && fadeOut > 0) {
+            const fadeStart = Math.max(fadeIn, totalMs - fadeOut);
+            if (elapsedMs > fadeStart) {
+              envelope *= Math.max(0, Math.min(1, (totalMs - elapsedMs) / Math.max(1, totalMs - fadeStart)));
+            }
+          }
+          media.volume = targetVolume * envelope;
+
+          if (maxMs > 0 && elapsedMs >= maxMs) {
             media.pause();
             cleanup();
-          }, maxMs);
-        }
+            return;
+          }
+          envelopeFrame = requestAnimationFrame(updateEnvelope);
+        };
+        envelopeFrame = requestAnimationFrame(updateEnvelope);
       }
 
       stopSamples() {
@@ -1948,6 +2074,40 @@
       resetMedia() {
         this.stopSamples();
         this.startMusic(true);
+      }
+
+      seekTo(seconds, playNow = false) {
+        const target = Math.max(0, Math.min(DURATION, Number(seconds) || 0));
+        this.stopSamples();
+        if (!this.music) return;
+        if (target >= DURATION - .01) {
+          this.stopMusic();
+          return;
+        }
+
+        this.fadeToken++;
+        this.musicDesired = true;
+        this.musicWasPlaying = true;
+        this.music.volume = this.musicVolume;
+        this.music.muted = this.muted;
+        const positionMusic = () => {
+          const lastPlayableSecond = Number.isFinite(this.music.duration)
+            ? Math.max(0, this.music.duration - .05)
+            : target;
+          try { this.music.currentTime = Math.min(target, lastPlayableSecond); } catch (_) {}
+        };
+        if (this.music.readyState >= 1) {
+          positionMusic();
+        } else {
+          this.music.addEventListener("loadedmetadata", positionMusic, { once: true });
+        }
+
+        if (playNow) {
+          const musicPromise = this.music.play();
+          if (musicPromise) musicPromise.catch(() => {});
+        } else {
+          this.music.pause();
+        }
       }
 
       boom(power = 1, pitch = 52) {
@@ -2078,35 +2238,35 @@
       [11.8, "sample", "fastWhoosh", .42, 1.08, "whoosh", [.8, .12, true]],
       [15.65, "sample", "tapeRewind", .34, 1, "whoosh", [.8, .12, false]],
       [16.4, "sample", "magicSparkle", .28, 1, "chime", [[220, 277, 330], .11]],
-      [19.5, "chime", [262, 330, 392], .09],
+      [19.5, "sample", "mysteryHeartbeat", .1, 1, "chime", [[262, 330, 392], .09], 1800, 120, 600],
       [22.2, "sample", "logoImpact", .48, 1, "sting", []],
       [24.6, "sample", "brassHum", .14, 1, "boom", [.58, 58], 3500],
-      [27.7, "pulse", 78, .1],
-      [29.8, "pulse", 82, .1],
-      [32.2, "sample", "magicSparkle", .24, .86, "chime", [[196, 247, 294], .12]],
-      [35.2, "sample", "tapeRewind", .3, 1.05, "comedyPlink", []],
+      [27.7, "sample", "heartbeatAmbience", .14, 1, "pulse", [78, .1], 1100, 80, 420],
+      [29.8, "sample", "flyingSwoosh", .3, .94, "pulse", [82, .1], 1000, 20, 180],
+      [32.2, "sample", "magicGlitter", .24, .86, "chime", [[196, 247, 294], .12]],
+      [35.2, "sample", "sciFiRewind", .3, 1.05, "comedyPlink", []],
       [37.35, "sample", "trailerRiser", .5, 1, "whoosh", [1.2, .17, true]],
       [38.5, "sample", "drumHit", .38, 1, "pulse", [72, .13]],
       [40.2, "sample", "warfareHorn", .2, .92, "pulse", [69, .14], 2600],
-      [41.8, "sample", "bigImpact", .48, 1.04, "boom", [.7, 58]],
+      [41.8, "sample", "movieImpact", .48, 1.04, "boom", [.7, 58]],
       [43.4, "sample", "reverseImpact", .34, 1, "whoosh", [1.4, .2, true], 3800],
-      [44.4, "pulse", 56, .14],
-      [45.3, "sample", "drumHit", .42, .94, "pulse", [49, .18]],
+      [44.4, "sample", "whooshStutter", .35, 1, "pulse", [56, .14], 1600, 30, 320],
+      [45.3, "sample", "warDrums", .42, .94, "pulse", [49, .18], 2600, 60, 800],
       [46.15, "sample", "epicWhoosh", .68, 1, "boom", [1.7, 38]],
-      [46.28, "sample", "warfareHorn", .34, 1, "sting", [], 3500],
+      [46.28, "sample", "spacePercussion", .34, 1, "sting", [], 3500, 100, 900],
       [49.65, "sample", "glitchHit", .26, 1, "whoosh", [.7, .12, false], 2100],
-      [50.3, "sample", "angryCrowd", .15, 1, "boom", [.58, 55], 4600],
-      [52.5, "pulse", 70, .09],
-      [54.4, "sample", "drumHit", .38, 1.08, "pulse", [62, .13]],
+      [50.3, "sample", "angryCrowd", .15, 1, "boom", [.58, 55], 4600, 180, 950],
+      [52.5, "sample", "terrorSweep", .18, 1.05, "pulse", [70, .09], 1300, 80, 450],
+      [54.4, "sample", "horrorDrum", .38, 1.08, "pulse", [62, .13]],
       [55.65, "sample", "metalExplosion", .62, 1, "boom", [.95, 45]],
-      [58.2, "sample", "glitchHit", .18, 1.12, "comedyPlink", [], 1700],
-      [60.1, "sample", "trumpetFanfare", .32, 1, "sting", [], 6500],
-      [63.5, "chime", [294, 370, 440], .08],
-      [65.8, "sample", "victoryCrowd", .34, 1, "sting", [], 7600],
-      [68.75, "sample", "reverseImpact", .28, 1.08, "whoosh", [1.1, .17, false], 2500],
-      [69.2, "sample", "epicWhoosh", .54, 1.04, "boom", [.85, 48], 4200],
-      [71.25, "sample", "logoImpact", .42, 1.05, "sting", [], 4500],
-      [74.25, "sample", "crowdLaugh", .12, 1, "comedyPlink", [], 1800],
+      [58.2, "sample", "sciFiGlitch", .18, 1.12, "comedyPlink", [], 900, 25, 180],
+      [60.1, "sample", "trumpetFanfare", .32, 1, "sting", [], 6500, 80, 1000],
+      [63.5, "sample", "etherealWin", .25, 1, "chime", [[294, 370, 440], .08], 1700, 70, 500],
+      [65.8, "sample", "victoryCrowd", .34, 1, "sting", [], 7600, 180, 1200],
+      [68.75, "sample", "shortRiser", .28, 1.08, "whoosh", [1.1, .17, false], 2500, 120, 650],
+      [69.2, "sample", "laserThunder", .54, 1.04, "boom", [.85, 48], 4200, 45, 900],
+      [71.25, "sample", "laserSwoosh", .42, 1.05, "sting", [], 1200, 20, 220],
+      [74.25, "sample", "winningChimes", .16, 1, "chime", [[392, 494, 587], .08], 1800, 60, 600],
       [74.3, "fadeMusic", .025, 1.45]
     ];
 
@@ -2125,6 +2285,17 @@
     let lastAudioTime = -0.01;
     let started = false;
     let playbackActive = false;
+    let isSeeking = false;
+    let resumeAfterSeek = false;
+
+    function updateProgressUI(seconds) {
+      const value = Math.max(0, Math.min(DURATION, Number(seconds) || 0));
+      const percent = (value / DURATION) * 100;
+      progress.value = value;
+      progress.style.setProperty("--seek-progress", percent + "%");
+      progress.setAttribute("aria-valuetext", formatTime(value) + " of 1:16");
+      timecode.textContent = formatTime(value) + " / 1:16";
+    }
 
     const master = gsap.timeline({
       paused: true,
@@ -2132,13 +2303,14 @@
       onUpdate: () => {
         const t = playhead.t;
         renderFrame(t);
-        progress.value = t;
-        timecode.textContent = formatTime(t) + " / 1:16";
-        if (t < lastAudioTime - .1) lastAudioTime = t;
-        audioCues.forEach(cue => {
-          if (cue[0] > lastAudioTime && cue[0] <= t) triggerAudioCue(cue);
-        });
-        lastAudioTime = t;
+        updateProgressUI(t);
+        if (!isSeeking) {
+          if (t < lastAudioTime - .1) lastAudioTime = t;
+          audioCues.forEach(cue => {
+            if (cue[0] > lastAudioTime && cue[0] <= t) triggerAudioCue(cue);
+          });
+          lastAudioTime = t;
+        }
       },
       onComplete: () => {
         playbackActive = false;
@@ -2290,10 +2462,68 @@
       playPauseButton.setAttribute("aria-label", playing ? "Pause trailer" : "Play trailer");
     }
 
+    function beginSeek() {
+      if (!started || isSeeking) return;
+      isSeeking = true;
+      resumeAfterSeek = playbackActive;
+      master.pause();
+      playbackActive = false;
+      audio.pauseMedia();
+      audio.stopSamples();
+      audio.stopBed();
+      setPlayingUI(false);
+      screen.classList.remove("ended");
+    }
+
+    function seekFromProgress() {
+      if (!started) return;
+      if (!isSeeking) beginSeek();
+      const target = Math.max(0, Math.min(DURATION, Number(progress.value) || 0));
+      master.seek(target, false);
+      lastAudioTime = target;
+      updateProgressUI(target);
+      screen.classList.toggle("ended", target >= DURATION - .01);
+      liveStatus.textContent = "Trailer position " + formatTime(target) + ".";
+    }
+
+    async function finishSeek() {
+      if (!started || !isSeeking) return;
+      const target = Math.max(0, Math.min(DURATION, Number(progress.value) || 0));
+      const shouldResume = resumeAfterSeek && target < DURATION - .01;
+      isSeeking = false;
+      lastAudioTime = target;
+      audio.seekTo(target, shouldResume);
+
+      if (target >= DURATION - .01) {
+        master.pause();
+        playbackActive = false;
+        screen.classList.add("ended");
+        setPlayingUI(false);
+        liveStatus.textContent = "Trailer moved to the end.";
+        return;
+      }
+
+      screen.classList.remove("ended");
+      if (shouldResume) {
+        if (audio.ctx) await audio.ctx.resume();
+        audio.startBed();
+        master.play();
+        playbackActive = true;
+        setPlayingUI(true);
+        liveStatus.textContent = "Trailer playing from " + formatTime(target) + ".";
+      } else {
+        playbackActive = false;
+        setPlayingUI(false);
+        liveStatus.textContent = "Trailer paused at " + formatTime(target) + ".";
+      }
+    }
+
     async function startTrailer() {
       await audio.init();
       audio.startBed();
       audio.resetMedia();
+      isSeeking = false;
+      resumeAfterSeek = false;
       started = true;
       playbackActive = true;
       screen.classList.add("started");
@@ -2310,6 +2540,8 @@
       await audio.ctx.resume();
       audio.startBed();
       audio.resetMedia();
+      isSeeking = false;
+      resumeAfterSeek = false;
       screen.classList.remove("ended");
       playbackActive = true;
       lastAudioTime = -0.01;
@@ -2327,6 +2559,7 @@
         await replayTrailer();
       } else if (!playbackActive) {
         if (audio.ctx) await audio.ctx.resume();
+        if (!audio.bed.length) audio.startBed();
         audio.resumeMedia();
         master.play();
         playbackActive = true;
@@ -2370,9 +2603,21 @@
     replayEndButton.addEventListener("click", replayTrailer);
     muteButton.addEventListener("click", toggleMute);
     fullscreenButton.addEventListener("click", toggleFullscreen);
+    progress.addEventListener("pointerdown", beginSeek);
+    progress.addEventListener("input", seekFromProgress);
+    progress.addEventListener("change", finishSeek);
+    progress.addEventListener("pointerup", finishSeek);
+    progress.addEventListener("pointercancel", finishSeek);
+    progress.addEventListener("blur", finishSeek);
+    progress.addEventListener("keydown", event => {
+      if (["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(event.key)) beginSeek();
+    });
+    progress.addEventListener("keyup", event => {
+      if (["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(event.key)) finishSeek();
+    });
 
     document.addEventListener("keydown", event => {
-      if (event.target.tagName === "BUTTON") return;
+      if (event.target.tagName === "BUTTON" || event.target === progress) return;
       if (event.code === "Space") {
         event.preventDefault();
         togglePlay();
