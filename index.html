@@ -335,11 +335,24 @@
         0 42px 95px #000;
     }
 
-    #end-card h1 span {
+    #end-card h1 > span {
       display: block;
       color: #ffbd39;
       font-size: 1.44em;
       line-height: .82;
+    }
+
+    #title-n {
+      display: inline-block;
+      opacity: 0;
+      margin-left: .035em;
+      transform-origin: 50% 100%;
+      will-change: transform, opacity, filter;
+      text-shadow:
+        0 0 12px rgba(255,232,153,.25),
+        0 0 45px rgba(255,175,45,.5),
+        0 18px 0 rgba(70,20,5,.42),
+        0 42px 95px #000;
     }
 
     #end-card .sub {
@@ -778,9 +791,9 @@
 
       <!-- SCENE 8 / END CARD -->
       <div id="end-card" aria-hidden="true">
-        <div>
+        <div id="end-lockup">
           <div class="kicker">Group 2 presents</div>
-          <h1>The Legend <span>of N</span></h1>
+          <h1 aria-label="The Legend of N">The Legend <span>of <span id="title-n" aria-hidden="true">N</span></span></h1>
           <div class="sub">Group 2: Trust Optional</div>
         </div>
       </div>
@@ -1667,30 +1680,11 @@
     }
 
     function drawEnd(t) {
-      const local = t - 69;
       bgLayer.beginFill(0x020203, 1).drawRect(0, 0, DESIGN_W, DESIGN_H).endFill();
       bgLayer.beginFill(0x160704, .7).drawCircle(960, 520, 520).endFill();
       beam(farLayer, [960, 30, 600, 1040, 1320, 1040], 0xffa62f, .13);
       for (let i = 0; i < 6; i++) {
         ring(farLayer, 960, 510, 150 + i * 90 + Math.sin(t + i) * 5, 0xffb340, .08 - i * .009, 2);
-      }
-      if (local > 5.15) {
-        const drop = easeOut(clamp((local - 5.15) / .55));
-        symbolText.text = "N";
-        symbolGlow.text = "N";
-        symbolText.style.fontSize = 120;
-        symbolText.style.fill = 0xffc14b;
-        symbolGlow.style = symbolText.style.clone();
-        symbolGlow.style.fill = 0xff4b2d;
-        symbolText.position.set(960, -120 + drop * 875);
-        symbolGlow.position.copyFrom(symbolText.position);
-        symbolText.rotation = (1 - drop) * -.55 + Math.sin(local * 10) * (1 - drop) * .04;
-        symbolGlow.rotation = symbolText.rotation;
-        symbolText.alpha = 1;
-        symbolGlow.alpha = .3;
-        symbolText.scale.set(.58);
-        symbolGlow.scale.set(.73);
-        symbolText.visible = symbolGlow.visible = true;
       }
       drawMotes(t, 0xffcc6d, .14, .2);
     }
@@ -2265,7 +2259,8 @@
       [65.8, "sample", "victoryCrowd", .34, 1, "sting", [], 7600, 180, 1200],
       [68.75, "sample", "shortRiser", .28, 1.08, "whoosh", [1.1, .17, false], 2500, 120, 650],
       [69.2, "sample", "laserThunder", .54, 1.04, "boom", [.85, 48], 4200, 45, 900],
-      [71.25, "sample", "laserSwoosh", .42, 1.05, "sting", [], 1200, 20, 220],
+      [72.22, "sample", "laserSwoosh", .42, 1.05, "sting", [], 1200, 20, 220],
+      [72.76, "boom", .82, 56],
       [74.25, "sample", "winningChimes", .16, 1, "chime", [[392, 494, 587], .08], 1800, 60, 600],
       [74.3, "fadeMusic", .025, 1.45]
     ];
@@ -2417,6 +2412,8 @@
     // SCENE 8
     addCue("cue-summer", 69.05, 1.95, { scale: .72, punch: true, exit: .25 });
     const endCard = document.getElementById("end-card");
+    const endLockup = document.getElementById("end-lockup");
+    const titleN = document.getElementById("title-n");
     const postSting = document.getElementById("post-sting");
     const endDisclaimer = document.getElementById("end-disclaimer");
     master.set(endCard, { display: "grid" }, 71.0);
@@ -2425,6 +2422,73 @@
       { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: prefersReducedMotion ? .15 : 1.05, ease: "expo.out" },
       71.0
     );
+    master.set(titleN, {
+      autoAlpha: 0,
+      y: prefersReducedMotion ? 0 : -620,
+      x: prefersReducedMotion ? 0 : -24,
+      rotation: prefersReducedMotion ? 0 : -14,
+      scaleX: prefersReducedMotion ? 1 : .55,
+      scaleY: prefersReducedMotion ? 1 : 1.25,
+      filter: prefersReducedMotion ? "none" : "blur(12px)"
+    }, 71.0);
+    if (prefersReducedMotion) {
+      master.to(titleN, { autoAlpha: 1, duration: .15 }, 72.35);
+    } else {
+      master.to(titleN, {
+        autoAlpha: 1,
+        y: 0,
+        x: 0,
+        rotation: 0,
+        scaleX: 1.32,
+        scaleY: .66,
+        filter: "blur(0px)",
+        duration: .58,
+        ease: "power4.in"
+      }, 72.18);
+      master.to(titleN, {
+        y: -78,
+        rotation: 5.5,
+        scaleX: .9,
+        scaleY: 1.14,
+        duration: .22,
+        ease: "power2.out"
+      }, 72.76);
+      master.to(titleN, {
+        y: 0,
+        rotation: -2.5,
+        scaleX: 1.12,
+        scaleY: .88,
+        duration: .22,
+        ease: "power3.in"
+      }, 72.98);
+      master.to(titleN, {
+        y: -25,
+        rotation: 1.4,
+        scaleX: .96,
+        scaleY: 1.05,
+        duration: .14,
+        ease: "power2.out"
+      }, 73.2);
+      master.to(titleN, {
+        y: 0,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        duration: .32,
+        ease: "elastic.out(1, .45)"
+      }, 73.34);
+      master.fromTo(endLockup,
+        { y: 0 },
+        { y: 9, duration: .07, ease: "power4.out", immediateRender: false },
+        72.76
+      );
+      master.to(endLockup, { y: 0, duration: .3, ease: "elastic.out(1, .35)" }, 72.83);
+      master.fromTo(flash,
+        { opacity: .42 },
+        { opacity: 0, duration: .24, ease: "power3.out", immediateRender: false },
+        72.74
+      );
+    }
     master.fromTo(postSting,
       { autoAlpha: 0, y: prefersReducedMotion ? 0 : 12 },
       { autoAlpha: 1, y: 0, duration: .35 },
